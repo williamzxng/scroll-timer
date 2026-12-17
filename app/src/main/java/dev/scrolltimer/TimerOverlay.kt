@@ -28,16 +28,13 @@ class TimerOverlay(private val service: AccessibilityService) {
     }
 
     fun show(millis: Long, style: TimerStyle) {
-        val label = formatTime(millis)
+        val time = formatTime(millis)
         pill?.let {
             it.applyStyle(style)
-            if (!label.contentEquals(it.text)) it.text = label
+            it.label = time
             return
         }
-        val view = TimerPill(service).apply {
-            applyStyle(style)
-            text = label
-        }
+        val view = TimerPill(service, style).apply { label = time }
         try {
             manager.addView(view, layout())
             pill = view

@@ -1,16 +1,28 @@
 package dev.scrolltimer
 
 import android.app.Activity
+import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
 
 /** Preview every movement, but save only on release, reset or a keyboard/accessibility change. */
 class StyleControls(private val activity: Activity, private val save: (TimerStyle) -> Unit) {
-    private val pill = TimerPill(activity)
+    private val preview = activity.findViewById<FrameLayout>(R.id.preview)
+    private val pill = TimerPill(preview.context)
+    private val fonts = activity.findViewById<RadioGroup>(R.id.fonts)
+    private val fontChoices = mapOf(
+        TimerFont.SYSTEM to R.id.font_system,
+        TimerFont.CONDENSED to R.id.font_condensed,
+        TimerFont.MONO to R.id.font_mono,
+        TimerFont.SERIF to R.id.font_serif,
+        TimerFont.BOLD to R.id.font_bold
+    )
     private val reset = activity.findViewById<View>(R.id.reset)
     private val size = activity.findViewById<SeekBar>(R.id.size)
     private val numbers = activity.findViewById<SeekBar>(R.id.number_opacity)
@@ -19,10 +31,19 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
     private var displayed: TimerStyle? = null
 
     init {
-        pill.setText(R.string.sample)
-        activity.findViewById<FrameLayout>(R.id.preview).apply {
+        pill.label = activity.getString(R.string.sample)
+        preview.apply {
             clipToOutline = true
             addView(pill, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+        }
+        for ((font, id) in fontChoices) {
+            val option = activity.findViewById<RadioButton>(id)
+            option.typeface = Typeface.create(font.family, Typeface.NORMAL)
+            option.setOnClickListener {
+                val style = displayed?.copy(font = font) ?: return@setOnClickListener
+                render(style)
+                save(style)
+            }
         }
         setup(size, TimerStyle.SIZES, 1)
         setup(numbers, TimerStyle.NUMBERS, 5)
@@ -41,7 +62,11 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
         bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(view: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                val style = TimerStyle(size.progress, numbers.progress * 5, background.progress * 5)
+                val style = displayed?.copy(
+                    size = size.progress,
+                    numbers = numbers.progress * 5,
+                    background = background.progress * 5
+                ) ?: return
                 render(style)
                 if (dragging == null) save(style)
             }
@@ -65,11 +90,18 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
         size.isEnabled = true
         numbers.isEnabled = true
         background.isEnabled = true
+        fontChoices.values.forEach { activity.findViewById<RadioButton>(it).isEnabled = true }
         reset.isEnabled = true
         render(style)
     }
 
     private fun render(style: TimerStyle) {
+        if (displayed?.font != style.font) {
+            val id = fontChoices.getValue(style.font)
+            fonts.check(id)
+            activity.findViewById<TextView>(R.id.font_value).text =
+                activity.findViewById<RadioButton>(id).contentDescription
+        }
         displayed = style
         pill.applyStyle(style)
         fun value(bar: SeekBar, id: Int, format: Int, amount: Int) {

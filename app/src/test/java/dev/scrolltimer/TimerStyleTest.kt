@@ -6,6 +6,29 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimerStyleTest {
+    @Test fun sizeScalesDigitsPillAndPaddingTogether() {
+        val base = PillGeometry(16f, .57f, .26f)
+        for (sp in TimerStyle.SIZES) {
+            val factor = sp / 16f
+            val pill = PillGeometry(sp.toFloat(), .57f, .26f)
+            assertEquals(base.width * factor, pill.width, .001f)
+            assertEquals(base.height * factor, pill.height, .001f)
+            assertEquals(base.side * factor, pill.side, .001f)
+            assertEquals(base.digit * factor, pill.digit, .001f)
+            assertEquals(base.separator * factor, pill.separator, .001f)
+        }
+    }
+
+    @Test fun fontRoundTripsAndSurvivesSliderChanges() {
+        assertEquals(5, TimerFont.entries.size)
+        for (choice in TimerFont.entries) {
+            val restored = TimerStyle(font = TimerFont.fromKey(choice.key))
+            assertEquals(choice, restored.copy(size = 20, numbers = 35, background = 0).bounded().font)
+        }
+        assertEquals(TimerFont.SYSTEM, TimerFont.fromKey(null))
+        assertEquals(TimerFont.SYSTEM, TimerFont.fromKey("unknown"))
+    }
+
     @Test fun upgradeAndResetKeepOriginalRendering() {
         val style = TimerStyle()
         assertEquals(16, style.size)

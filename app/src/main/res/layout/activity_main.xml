@@ -179,6 +179,57 @@
 
                 <TextView
                     style="@style/StyleLabel"
+                    android:labelFor="@+id/fonts"
+                    android:text="@string/font" />
+
+                <TextView
+                    android:id="@+id/font_value"
+                    style="@style/StyleValue" />
+            </LinearLayout>
+
+            <RadioGroup
+                android:id="@id/fonts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:orientation="horizontal"
+                android:saveEnabled="false">
+
+                <RadioButton
+                    android:id="@+id/font_system"
+                    style="@style/FontOption"
+                    android:contentDescription="@string/font_system" />
+
+                <RadioButton
+                    android:id="@+id/font_condensed"
+                    style="@style/FontOption"
+                    android:contentDescription="@string/font_condensed" />
+
+                <RadioButton
+                    android:id="@+id/font_mono"
+                    style="@style/FontOption"
+                    android:contentDescription="@string/font_mono" />
+
+                <RadioButton
+                    android:id="@+id/font_serif"
+                    style="@style/FontOption"
+                    android:contentDescription="@string/font_serif" />
+
+                <RadioButton
+                    android:id="@+id/font_bold"
+                    style="@style/FontOption"
+                    android:contentDescription="@string/font_bold" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/StyleLabel"
                     android:labelFor="@+id/size"
                     android:text="@string/size" />
 

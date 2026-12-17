@@ -1,16 +1,31 @@
 package dev.scrolltimer
 
+enum class TimerFont(val key: String, val family: String) {
+    SYSTEM("system", "sans-serif-medium"),
+    CONDENSED("condensed", "sans-serif-condensed-medium"),
+    MONO("mono", "monospace"),
+    SERIF("serif", "serif"),
+    BOLD("bold", "sans-serif-black");
+
+    companion object {
+        fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: SYSTEM
+    }
+}
+
 /** Sizes are in sp. The two opacity values are independent percentages. */
 data class TimerStyle(
     val size: Int = 16,
     val numbers: Int = 85,
-    val background: Int = 55
+    val background: Int = 55,
+    val font: TimerFont = TimerFont.SYSTEM
 ) {
     val textAlpha get() = alpha(numbers)
     val backgroundAlpha get() = alpha(background)
 
-    fun bounded() = TimerStyle(
-        size.coerceIn(SIZES), numbers.coerceIn(NUMBERS), background.coerceIn(BACKGROUNDS)
+    fun bounded() = copy(
+        size = size.coerceIn(SIZES),
+        numbers = numbers.coerceIn(NUMBERS),
+        background = background.coerceIn(BACKGROUNDS)
     )
 
     companion object {

@@ -42,9 +42,11 @@ object ReelsDetector {
         nodes.any { it.id == REELS_TAB && it.selected && it.top >= 75 } &&
             nodes.any { it.id == VIEWER_PAGER && it.large && it.scrollable }
 
-    // Only used on a click. These tabs are also visible while watching Reels.
+    // The buttons are visible on Reels too. Only a tap or selection signals an exit.
     private val exitTabs = setOf("feed_tab", "direct_tab", "search_tab", "profile_tab")
     fun isExitTab(id: String) = id in exitTabs
+    fun rulesOutViewer(node: UiNode) = node.id in blockingIds ||
+        (node.selected && node.top >= 75 && isExitTab(node.id))
 
     private val viewerIds = setOf(
         VIEWER_PAGER, "clips_viewer_pager", "clips_viewer_container",
@@ -68,7 +70,7 @@ object ReelsDetector {
     )
 
     fun evaluate(nodes: List<UiNode>): Verdict {
-        if (nodes.any { it.id in blockingIds }) return Verdict.OTHER_SCREEN
+        if (nodes.any(::rulesOutViewer)) return Verdict.OTHER_SCREEN
         if (nodes.any { it.large && it.id in viewerIds }) return Verdict.VIEWER
 
         val rail = nodes.filter { it.onRail }

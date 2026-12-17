@@ -3,17 +3,24 @@ package dev.scrolltimer
 import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 import kotlin.math.roundToInt
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** One bounded walk of the active Instagram window. No node or event is retained. */
 object WindowReader {
     private const val LIMIT = 350
     private const val MAX_DEPTH = 32
 
-    fun read(root: AccessibilityNodeInfo, screen: Rect, checkTabFirst: Boolean = false): List<UiNode> {
+    suspend fun read(
+        root: AccessibilityNodeInfo, screen: Rect, checkTabFirst: Boolean, diagnostic: Boolean
+    ): List<UiNode> {
+        val context = currentCoroutineContext()
         val nodes = ArrayList<UiNode>()
         var visited = 0
+        var excluded = false
         fun walk(node: AccessibilityNodeInfo, parent: Int, depth: Int, descend: Boolean = true) {
             try {
+                context.ensureActive()
                 if (!INSTAGRAM.contentEquals(node.packageName) || node.isPassword) return
                 var index = parent
                 val rect = Rect()
@@ -41,10 +48,15 @@ object WindowReader {
                             node.isSelected, node.isScrollable, node.isClickable, role
                         )
                     )
+                    if (!diagnostic && ReelsDetector.rulesOutViewer(nodes.last())) {
+                        excluded = true
+                        return
+                    }
                 }
                 if (!descend || depth >= MAX_DEPTH) return
                 for (i in 0 until node.childCount) {
-                    if (++visited >= LIMIT) break
+                    if (excluded || ++visited >= LIMIT) break
+                    context.ensureActive()
                     node.getChild(i)?.let { walk(it, index, depth + 1) }
                 }
             } finally {
@@ -52,20 +64,27 @@ object WindowReader {
                 node.recycle() // Required on Android 12, a no-op on newer releases.
             }
         }
-        // On entry only, ask Android for the two specific controls before walking
-        // the whole window. The settling pass and diagnostics always use the full tree.
+        // On navigation, check the active tab before walking the page. Never
+        // descend into an inbox once an exit signal is confirmed.
         if (checkTabFirst) {
             fun collectById(id: String) {
                 root.findAccessibilityNodeInfosByViewId("$INSTAGRAM:id/$id").forEach {
                     walk(it, -1, 0, descend = false)
                 }
             }
-            collectById(ReelsDetector.REELS_TAB)
-            if (nodes.any { it.selected }) collectById(ReelsDetector.VIEWER_PAGER)
-            if (ReelsDetector.confirmedTab(nodes)) {
+            var done = true
+            try {
+                collectById(ReelsDetector.REELS_TAB)
+                if (nodes.any { it.selected }) {
+                    collectById(ReelsDetector.VIEWER_PAGER)
+                } else if (nodes.isNotEmpty()) {
+                    collectById("direct_tab")
+                }
+                if (excluded || ReelsDetector.confirmedTab(nodes)) return nodes
+                done = false
+            } finally {
                 @Suppress("DEPRECATION")
-                root.recycle()
-                return nodes
+                if (done) root.recycle()
             }
             nodes.clear()
         }

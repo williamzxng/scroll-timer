@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.File
 import java.io.IOException
 import java.time.ZonedDateTime
@@ -47,6 +48,7 @@ class ScrollTimerApp : Application() {
         val size = intPreferencesKey("timer_size_sp")
         val numbers = intPreferencesKey("number_opacity")
         val background = intPreferencesKey("background_opacity")
+        val font = stringPreferencesKey("timer_font")
         val store = PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
             produceFile = { File(noBackupFilesDir, "today.preferences_pb") }
@@ -63,7 +65,8 @@ class ScrollTimerApp : Application() {
             val style = TimerStyle(
                 prefs[size] ?: defaults.size,
                 prefs[numbers] ?: defaults.numbers,
-                prefs[background] ?: defaults.background
+                prefs[background] ?: defaults.background,
+                TimerFont.fromKey(prefs[font])
             ).bounded()
             val initial = TimerState(prefs[tracking] ?: false, timer.update(now), false, style)
             mutableState.value = initial
@@ -80,6 +83,7 @@ class ScrollTimerApp : Application() {
                             it[size] = latest.style.size
                             it[numbers] = latest.style.numbers
                             it[background] = latest.style.background
+                            it[font] = latest.style.font.key
                         }
                         break
                     } catch (_: IOException) {

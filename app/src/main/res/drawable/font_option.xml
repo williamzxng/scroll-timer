@@ -1,0 +1,23 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="3dp" android:insetRight="3dp"
+    android:insetTop="4dp" android:insetBottom="4dp">
+    <ripple android:color="?android:attr/colorControlHighlight">
+        <item>
+            <selector>
+                <item android:state_checked="true">
+                    <shape>
+                        <solid android:color="@color/track" />
+                        <stroke android:width="2dp" android:color="@color/accent" />
+                        <corners android:radius="12dp" />
+                    </shape>
+                </item>
+                <item>
+                    <shape>
+                        <solid android:color="@color/surface" />
+                        <corners android:radius="12dp" />
+                    </shape>
+                </item>
+            </selector>
+        </item>
+    </ripple>
+</inset>

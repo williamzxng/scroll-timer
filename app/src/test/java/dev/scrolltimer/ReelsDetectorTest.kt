@@ -33,6 +33,14 @@ class ReelsDetectorTest {
         assertEquals(Verdict.REELS_TAB_WITH_CONTROLS, ReelsDetector.evaluate(listOf(tab, page("")) + controls))
     }
 
+    @Test fun selectedMessagesTabOverridesAStaleViewerButItsIconAloneDoesNot() {
+        val viewer = page("clips_viewer_view_pager")
+        val messages = tab.copy(id = "direct_tab", left = 40, right = 60)
+        assertEquals(Verdict.OTHER_SCREEN, ReelsDetector.evaluate(listOf(viewer, messages)))
+        assertTrue(ReelsDetector.evaluate(listOf(viewer, tab, messages.copy(selected = false))).viewing)
+        assertTrue(ReelsDetector.evaluate(listOf(viewer, messages.copy(top = 10))).viewing)
+    }
+
     @Test fun exploreGridThenImmersiveViewerThenBack() {
         val grid = listOf(page("explore_grid"), page("clips_viewer_container").copy(bottom = 30))
         assertFalse(ReelsDetector.evaluate(grid).viewing)
