@@ -55,6 +55,11 @@ capture_screen() {
 
 case "${1:-help}" in
     check) check_phone ;;
+    overlays)
+        check_phone
+        # Filter on the phone. No UI dump or debug APK is needed.
+        phone shell "dumpsys window windows | awk '$(cat scripts/timer-windows.awk)'"
+        ;;
     install)
         check_phone
         ./gradlew :app:assembleDebug
@@ -88,5 +93,5 @@ case "${1:-help}" in
         echo "Results are in $folder. A prediction alone does not verify the overlay."
         echo "Check app switching, screen lock and resume separately using README.md."
         ;;
-    *) echo "Use ./scripts/phone check | install | inspect | calibrate" ;;
+    *) echo "Use ./scripts/phone check | overlays | install | inspect | calibrate" ;;
 esac

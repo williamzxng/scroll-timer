@@ -18,9 +18,9 @@ A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` 
 
 **Screen sizes.** Reels Timer uses the Balance icon in the launcher and app header. On shorter screens it reduces the spacing around controls without shrinking their touch targets. We checked [Galaxy S25 and S25+ resolutions](https://developer.samsung.com/galaxy-emulator-skin/galaxy-s.html) on stock Android 16 at 1080 × 2340 (480 dpi) and 1440 × 3120 (560 dpi). The densities are test settings. The layout previews use sample times and illustrated frames. In a simulated viewer, the timer stayed centred 64 dp below the safe top edge and hid on exit at both sizes. Samsung One UI and the physical camera cutout still need a device check.
 
-**Timer visibility.** If Instagram briefly stops reporting viewer controls, version 0.6.2 keeps an active timer visible and schedules one fresh check after 220 ms. New timing still requires positive Reels evidence. A confirmed exit, screen lock or app switch skips the wait. When an exit is ambiguous, the last fraction of a second can count towards the total.
+**Timer visibility.** Since 0.6.3, a window announcement from another app triggers a check of the active window before the timer hides. If Instagram briefly stops reporting viewer controls, Reels Timer keeps an active timer visible and schedules one fresh check after 220 ms. New timing still requires positive Reels evidence. A confirmed exit, screen lock or app switch skips the wait. When an exit is ambiguous, the last fraction of a second can count towards the total.
 
-**Testing so far.** In an Android 16 test viewer the previous build hid and restored the timer during six brief gaps in the controls. In the updated build it stayed visible through all six and hid on a longer gap. During a public Reel on the emulator, the signed update was visible in 45 of 45 window checks and gone on return to settings. These samples cannot rule out every short blink. The update still needs a physical phone check.
+**Testing so far.** In an Android 16 emulator we kept the same simulated Reel open and ran a second test app with a floating counter. Changing its digits alone caused no flicker. When it also sent six window state events, 0.6.2 hid and restored its timer six times. Version 0.6.3 stayed visible through all six and hid when the viewer closed. It also stayed visible through six short interruptions to the viewer controls. The signed update was visible in 32 of 32 checks on a public Reel in the emulator and gone after switching back to settings. A physical device check is still needed to identify the cause of any flicker there.
 
 [Version 0.6.0 return times](release/testing-0.6.0.md) cover app switching and a font change. On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab and on a public Reel link, stayed visible through swipes, paused on switching apps and resumed on return. The animation, rotation and midnight tests used a simulated viewer. [See the screen sizes and performance measurements](release/testing-0.5.0.md). Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
 
@@ -58,6 +58,12 @@ Reels Timer has no internet permission. It stores only the local date, today’s
 | Tap Reset in Appearance | Only the appearance returns to its defaults |
 | Pause, reopen Reels Timer and reboot the phone on the same day | Saved total persists. Check both switches again |
 | Continue across local midnight | Total starts from zero for the new day |
+
+## If you see a second timer
+
+Reels Timer draws one centred `HH:MM:SS` pill. Turn **Tracking** off and return to Reels. If a different counter keeps running, check other enabled services under **Accessibility → Installed apps** and [Samsung’s Appear on top list](https://www.samsung.com/us/support/troubleshoot/TSG10004868/).
+
+For a one-time check with the installed release, connect an authorised USB test phone, leave the upper-right counter visible and run `./scripts/phone overlays`. The script filters Android window metadata on the phone. It prints the position of Reels Timer and package names and bounds of small floating windows near the upper-right corner. It does not collect screen images or Instagram content, install software, or write a log. Matches are candidates. A timer drawn inside another window can be missed.
 
 ## Optional developer diagnostics
 

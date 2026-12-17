@@ -112,9 +112,10 @@ class ReelsService : AccessibilityService() {
             return
         }
         if (!INSTAGRAM.contentEquals(event.packageName)) {
-            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                pause()
-                // A transient system window may have closed immediately.
+            // A floating window can announce a state change without taking focus.
+            // Check the active window before removing a perfectly valid timer.
+            // sample() rejects another app before traversing any of its controls.
+            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && tick != null) {
                 requestCheck(recheck = true)
             }
             return

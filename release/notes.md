@@ -1,9 +1,9 @@
-**The centred timer can now stay visible while Instagram briefly rebuilds the Reels controls.** If a reading is incomplete, the timer makes one extra check after 220 ms. Confirmed exits and screen locks still stop tracking without that wait.
+**Reels Timer now checks which window is active before hiding when another app announces a window change.** This addresses a flicker that could happen even when the same Reel stayed on screen.
 
-**Accessibility → Set up** now appears under today’s total until access is on. The app requests no new permissions. If you already have Reels Timer, choose **Update** to keep today’s total and settings.
+With a second floating counter in a test emulator, six simulated window announcements caused six blinks on 0.6.2 and zero on 0.6.3. The timer hid when we switched away. The signed app also stayed visible in 32 of 32 checks on a public Reel in the emulator. These tests cannot establish the cause on a particular phone.
 
-All 41 unit tests and four Android tests passed. The timer stayed visible through six simulated interruptions and in 45 of 45 samples of a public Reel on an Android 16 emulator. The change still needs verification on a physical phone.
+All 41 unit tests and four Android tests passed. Choose **Update** to preserve settings and today’s total. There are no new permissions.
 
 **APK SHA-256**
 
-`6107f55414dde256156be363753342396b4527fb3ee761b8c344b7ebde016dae`
+`96130b0a0b22ddbfafde36a4fc31e179d49a926389db1a9d35afdd291ec656e9`
