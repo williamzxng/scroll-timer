@@ -22,14 +22,16 @@ class TimerOverlay(private val service: AccessibilityService) {
     private fun createPill() = TextView(service).apply {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        // Keep the white digits legible on bright frames without darkening the whole pill.
+        setShadowLayer(dp(1).toFloat(), 0f, 0f, Color.argb(150, 0, 0, 0))
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         fontFeatureSettings = "tnum"
         includeFontPadding = false
         setSingleLine()
         setPadding(dp(10), dp(4), dp(10), dp(4))
         background = GradientDrawable().apply {
-            setColor(0xB3000000.toInt())
+            setColor(Color.argb(140, 48, 48, 48)) // Charcoal at 55% opacity.
             cornerRadius = dp(100).toFloat()
         }
     }
