@@ -23,7 +23,7 @@ data class TimerStyle(
     val numbers: Int = 35,
     val background: Int = 0,
     val font: TimerFont = TimerFont.SYSTEM,
-    val animated: Boolean = true,
+    val animated: Boolean = false,
     val topOffsetDp: Int = 0,
     val hideZeroHours: Boolean = true,
     val shadowStrength: Int = 25

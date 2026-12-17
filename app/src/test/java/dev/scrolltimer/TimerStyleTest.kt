@@ -37,15 +37,15 @@ class TimerStyleTest {
     }
 
     @Test fun savedOverridesSurviveOtherStyleChanges() {
-        val style = TimerStyle(numbers = 25, animated = false, hideZeroHours = false)
+        val style = TimerStyle(numbers = 25, animated = true, hideZeroHours = false)
         val changed = style.copy(size = 12, font = TimerFont.SORA, background = 0).bounded()
-        assertFalse(changed.animated)
+        assertTrue(changed.animated)
         assertFalse(changed.hideZeroHours)
         assertEquals(25, changed.numbers)
         assertEquals("00:00:00", changed.overlayTime(0))
     }
 
-    @Test fun resetRestoresBrighterAnimatedCompactTimer() {
+    @Test fun resetRestoresCompactTimerWithInstantDigits() {
         val style = TimerStyle()
         assertEquals(16, style.size)
         assertEquals(0, style.topOffsetDp)
@@ -55,7 +55,7 @@ class TimerStyleTest {
         assertEquals(32, style.shadowAlpha)
         assertEquals(0, style.backgroundAlpha)
         assertTrue(style.hideZeroHours)
-        assertTrue(style.animated)
+        assertFalse(style.animated)
         assertEquals("00:00", style.overlayTime(0))
         assertEquals("59:59", style.overlayTime(3_599_999))
         assertEquals("01:00:00", style.overlayTime(3_600_000))
