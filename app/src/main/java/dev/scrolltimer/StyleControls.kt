@@ -19,7 +19,7 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
     private val fontChoices = mapOf(
         TimerFont.SYSTEM to R.id.font_system,
         TimerFont.CONDENSED to R.id.font_condensed,
-        TimerFont.INTER to R.id.font_inter,
+        TimerFont.SORA to R.id.font_sora,
         TimerFont.OUTFIT to R.id.font_outfit,
         TimerFont.BOLD to R.id.font_bold
     )

@@ -30,7 +30,9 @@ class TimerStyleTest {
     }
 
     @Test fun oldFontSelectionsUpgradeInPlace() {
-        assertEquals(TimerFont.INTER, TimerFont.fromKey("mono"))
+        assertEquals(TimerFont.SORA, TimerFont.fromKey("mono"))
+        assertEquals(TimerFont.SORA, TimerFont.fromKey("inter"))
+        assertEquals(TimerFont.SORA, TimerFont.entries[2])
         assertEquals(TimerFont.OUTFIT, TimerFont.fromKey("serif"))
     }
 
@@ -40,20 +42,24 @@ class TimerStyleTest {
         assertTrue(style.copy(size = 12, font = TimerFont.BOLD, background = 0).bounded().animated)
     }
 
-    @Test fun resetRestoresSubtleCompactDefaults() {
+    @Test fun resetShowsHoursWithGentleShadowAndNoMotion() {
         val style = TimerStyle()
         assertEquals(16, style.size)
         assertEquals(0, style.topOffsetDp)
         assertEquals(25, style.numbers)
         assertEquals(64, style.textAlpha)
         assertEquals(25, style.shadowStrength)
-        assertEquals(64, style.shadowAlpha)
+        assertEquals(32, style.shadowAlpha)
         assertEquals(0, style.backgroundAlpha)
-        assertTrue(style.hideZeroHours)
+        assertFalse(style.hideZeroHours)
+        assertFalse(style.animated)
+        assertEquals("00:00:00", style.overlayTime(0))
+        assertEquals("00:59:59", style.overlayTime(3_599_999))
+        assertEquals("01:00:00", style.overlayTime(3_600_000))
     }
 
     @Test fun compactTimerExpandsAtOneHourAndShrinksAtMidnight() {
-        val style = TimerStyle()
+        val style = TimerStyle(hideZeroHours = true)
         assertEquals("00:00", style.overlayTime(0))
         assertEquals("09:42", style.overlayTime(582_999))
         assertEquals("59:59", style.overlayTime(3_599_999))
@@ -116,6 +122,14 @@ class TimerStyleTest {
         assertEquals(128, opaque.copy(background = 50).backgroundAlpha)
     }
 
+    @Test fun shadowSliderCoversTheOldLowerHalf() {
+        val style = TimerStyle()
+        assertEquals(0, style.copy(shadowStrength = 0).shadowAlpha)
+        assertEquals(32, style.copy(shadowStrength = 25).shadowAlpha)
+        assertEquals(64, style.copy(shadowStrength = 50).shadowAlpha)
+        assertEquals(128, style.copy(shadowStrength = 100).shadowAlpha)
+    }
+
     @Test fun shadowIsIndependentAndIncreasesThroughTheLastStep() {
         val style = TimerStyle(numbers = 10, background = 40, animated = true)
         var lastAlpha = -1
@@ -128,7 +142,7 @@ class TimerStyleTest {
             lastAlpha = next.shadowAlpha
         }
         assertEquals(0, style.copy(shadowStrength = -1).bounded().shadowAlpha)
-        assertEquals(254, style.copy(shadowStrength = 101).bounded().shadowAlpha)
+        assertEquals(128, style.copy(shadowStrength = 101).bounded().shadowAlpha)
     }
 
     @Test fun invalidPreferencesDoNotMakeTheTimerInvisibleOrOversized() {

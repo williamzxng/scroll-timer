@@ -1,11 +1,11 @@
 package dev.scrolltimer
 
 enum class TimerFont(val key: String) {
-    SYSTEM("system"), CONDENSED("condensed"), INTER("inter"), OUTFIT("outfit"), BOLD("bold");
+    SYSTEM("system"), CONDENSED("condensed"), SORA("sora"), OUTFIT("outfit"), BOLD("bold");
 
     companion object {
         fun fromKey(key: String?) = when (key) {
-            "mono" -> INTER
+            "mono", "inter" -> SORA
             "serif" -> OUTFIT
             else -> entries.firstOrNull { it.key == key } ?: SYSTEM
         }
@@ -20,14 +20,13 @@ data class TimerStyle(
     val font: TimerFont = TimerFont.SYSTEM,
     val animated: Boolean = false,
     val topOffsetDp: Int = 0,
-    val hideZeroHours: Boolean = true,
+    val hideZeroHours: Boolean = false,
     val shadowStrength: Int = 25
 ) {
     val textAlpha get() = alpha(numbers)
     val backgroundAlpha get() = alpha(background)
-    // Android replaces an opaque shadow's alpha with the text alpha. Keep the
-    // last step just under opaque so the shadow never gets lighter at 100%.
-    val shadowAlpha get() = alpha(shadowStrength).coerceAtMost(254)
+    // The full slider now covers the old 0–50% range. Keep the blur and offset fixed.
+    val shadowAlpha get() = alpha(shadowStrength, maxAlpha = 128)
 
     /** The daily total always includes hours. Only the overlay and preview can be short. */
     fun overlayTime(millis: Long) = formatTime(millis, hideZeroHours)
@@ -46,6 +45,6 @@ data class TimerStyle(
         val BACKGROUNDS = 0..100
         val SHADOWS = 0..100
         val TOP_OFFSETS = 0..128
-        private fun alpha(percent: Int) = (percent * 255 + 50) / 100
+        private fun alpha(percent: Int, maxAlpha: Int = 255) = (percent * maxAlpha + 50) / 100
     }
 }

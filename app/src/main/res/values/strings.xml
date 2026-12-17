@@ -21,7 +21,7 @@
     <string name="font_sample" translatable="false">12</string>
     <string name="font_system">System</string>
     <string name="font_condensed">Condensed</string>
-    <string name="font_inter">Inter Light</string>
+    <string name="font_sora">Sora Medium</string>
     <string name="font_outfit">Outfit</string>
     <string name="font_bold">Bold</string>
     <string name="number_opacity">Number opacity</string>

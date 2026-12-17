@@ -3,12 +3,42 @@ package dev.scrolltimer
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimerPillTest {
+    @Test fun soraSupportsTabularTimeAndStaysCentredAcrossTicks() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val paint = Paint().apply {
+                typeface = TimerFont.SORA.typeface(context)
+                fontFeatureSettings = "tnum"
+                textSize = 100f
+            }
+            for (digit in "0123456789") {
+                assertTrue(paint.hasGlyph(digit.toString()))
+                assertEquals(paint.measureText("0"), paint.measureText(digit.toString()), 0.1f)
+            }
+            assertTrue(paint.hasGlyph(":"))
+            val pill = TimerPill(context)
+            fun width(time: String): Int {
+                pill.label = time
+                pill.measure(0, 0)
+                return pill.measuredWidth
+            }
+            for (size in TimerStyle.SIZES) {
+                pill.applyStyle(TimerStyle(size = size, font = TimerFont.SORA))
+                assertEquals(width("11:11:11"), width("00:38:59"))
+                assertEquals(width("11:11"), width("00:38"))
+                assertTrue(width("00:38") < width("00:38:59"))
+            }
+        }
+    }
+
     @Test fun shadowStrengthDarkensWhiteBackgroundAndCanBeRemoved() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {

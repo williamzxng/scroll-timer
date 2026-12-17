@@ -147,9 +147,9 @@
                 android:contentDescription="@string/font_condensed" />
 
             <RadioButton
-                android:id="@+id/font_inter"
+                android:id="@+id/font_sora"
                 style="@style/FontOption"
-                android:contentDescription="@string/font_inter" />
+                android:contentDescription="@string/font_sora" />
 
             <RadioButton
                 android:id="@+id/font_outfit"

@@ -1,13 +1,11 @@
-The Reels Timer logo now follows the app theme. The dial sits directly on the page in black or white, with no white tile behind it. The Android launcher icon also has a dark variant. [Preview both themes](https://github.com/williamzxng/scroll-timer/blob/v0.7.2/release/logo-themes.png).
+**Softer shadows.** The new 100% matches the old 50%. The slider keeps its saved percentage on update. Zero still turns the shadow off.
 
-**Shadow strength** lets you adjust the drop shadow independently of the numbers and background. Drag the slider in Appearance to see the effect. It starts at 25% and turns off at 0%.
+**Font 3** is now Sora Medium. If you used Inter Light for the overlay, the same slot will use Sora. The other four fonts and the daily total are unchanged. [Compare all five fonts](https://github.com/williamzxng/scroll-timer/blob/v0.7.3/release/timer-fonts.png).
 
-**Hide zero hours** keeps minutes and seconds centred until today’s total reaches one hour. The overlay and preview expand from `59:59` to `01:00:00`. Turn off the switch to show hours all day.
+**New installs and Reset** use 16 sp, a 0 dp gap below the status bar, 25% number opacity, 25% shadow strength and a transparent background. Hide zero hours and Animate digits both start off. Updating keeps your saved switch positions, slider values, tracking and daily total.
 
-New installs and **Reset** use 16 sp digits, 0 dp below the safe top edge, 25% number opacity and a transparent background. The digits have a soft shadow. **Update** keeps existing custom settings and today’s total.
-
-We checked placement on a Galaxy S25+ and tested the hour and midnight transitions on an emulator. All 45 unit tests and six Android tests passed.
+All 46 unit tests and seven Android tests passed. We also checked new installs, Reset and updates on emulators and verified the timer position on a Galaxy S25+.
 
 **APK SHA-256**
 
-`54241e793c8d2a6a112b941f4df00d2f770c08284854783e8b4a90f5a687374e`
+`ffd74949f442f1dd7c05463b02df5ac8705ca631238ed995e2f6b7783b5c5054`

@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 internal fun TimerFont.typeface(context: Context): Typeface = when (this) {
     TimerFont.SYSTEM -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
     TimerFont.CONDENSED -> Typeface.create("sans-serif-condensed-medium", Typeface.NORMAL)
-    TimerFont.INTER -> context.resources.getFont(R.font.inter_light)
+    TimerFont.SORA -> context.resources.getFont(R.font.sora_medium)
     TimerFont.OUTFIT -> context.resources.getFont(R.font.outfit_medium)
     TimerFont.BOLD -> Typeface.create("sans-serif-black", Typeface.NORMAL)
 }
