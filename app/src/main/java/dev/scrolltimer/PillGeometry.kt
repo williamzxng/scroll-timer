@@ -1,5 +1,13 @@
 package dev.scrolltimer
 
+import kotlin.math.roundToInt
+
+/** Distance below the safe top edge. Leave room for the complete pill on short screens. */
+internal fun topOffsetPixels(offsetDp: Int, density: Float, safeHeight: Int, pillHeight: Int): Int {
+    val requested = (offsetDp.coerceIn(TimerStyle.TOP_OFFSETS) * density).roundToInt()
+    return requested.coerceAtMost((safeHeight - pillHeight).coerceAtLeast(0))
+}
+
 /** All dimensions use the resolved font size, including the space around the digits. */
 class PillGeometry(em: Float, digitEm: Float, separatorEm: Float) {
     val digit = em * digitEm

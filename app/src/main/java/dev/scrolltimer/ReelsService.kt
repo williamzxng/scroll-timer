@@ -41,6 +41,7 @@ class ReelsService : AccessibilityService() {
     private var tick: Job? = null
     private var inspection: Job? = null
     private var followUp: Job? = null
+    private var resizeCheck: Job? = null
     private var dirty = false
     private var waiting = false
     private var refreshNextRead = false
@@ -268,6 +269,16 @@ class ReelsService : AccessibilityService() {
             overlay.hide()
             restartDisplay()
             requestCheck(recheck = true)
+            // A rotation can deliver the new density before the bar insets or
+            // the viewer. Confirm both once after the window has settled.
+            resizeCheck?.cancel()
+            resizeCheck = scope.launch {
+                delay(350)
+                if (canTrack()) {
+                    overlay.confirmPosition()
+                    enqueueRead(fresh = true)
+                }
+            }
         }
     }
 
@@ -277,6 +288,7 @@ class ReelsService : AccessibilityService() {
         if (!connected) return
         connected = false
         enabled = false
+        resizeCheck?.cancel()
         settingsJob?.cancel()
         pause()
         probe.detach(this)

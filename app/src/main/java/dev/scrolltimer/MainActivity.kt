@@ -15,6 +15,7 @@ import android.view.WindowInsets
 import android.view.accessibility.AccessibilityManager
 import android.widget.Switch
 import android.widget.TextView
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -46,7 +47,10 @@ class MainActivity : Activity() {
         controls = StyleControls(this, app::setStyle)
         findViewById<View>(R.id.page).setOnApplyWindowInsetsListener { view, insets ->
             val padding = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            view.setPadding(padding.left, padding.top, padding.right, padding.bottom)
+            val width = windowManager.currentWindowMetrics.bounds.width() - padding.left - padding.right
+            val maxWidth = (520 * resources.displayMetrics.density).roundToInt()
+            val gutter = (width - maxWidth).coerceAtLeast(0) / 2
+            view.setPadding(padding.left + gutter, padding.top, padding.right + gutter, padding.bottom)
             insets
         }
         findViewById<Switch>(R.id.tracking).setOnClickListener {
@@ -74,7 +78,9 @@ class MainActivity : Activity() {
             app.state.filterNotNull().collect {
                 tracking.isEnabled = true
                 tracking.isChecked = it.enabled
-                total.text = formatTime(it.total.millis)
+                val time = formatTime(it.total.millis)
+                total.text = time
+                controls.showTime(time)
                 controls.show(it.style)
             }
         }
@@ -83,12 +89,6 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         updateAccess()
-        controls.setResumed(true)
-    }
-
-    override fun onPause() {
-        controls.setResumed(false)
-        super.onPause()
     }
 
     private fun updateAccess() {

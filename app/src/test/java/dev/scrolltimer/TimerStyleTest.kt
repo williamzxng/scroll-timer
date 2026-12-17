@@ -43,8 +43,40 @@ class TimerStyleTest {
     @Test fun resetRestoresOriginalSizeAndOpacity() {
         val style = TimerStyle()
         assertEquals(16, style.size)
+        assertEquals(64, style.topOffsetDp)
         assertEquals(217, style.textAlpha)
         assertEquals(140, style.backgroundAlpha)
+    }
+
+    @Test fun positionIsIndependentOfSizeAndOpacity() {
+        val style = TimerStyle(topOffsetDp = 6)
+        assertEquals(6, style.copy(size = 24, numbers = 50, animated = true).bounded().topOffsetDp)
+        assertEquals(0, style.copy(topOffsetDp = -1).bounded().topOffsetDp)
+        assertEquals(128, style.copy(topOffsetDp = 300).bounded().topOffsetDp)
+    }
+
+    @Test fun verticalPositionUsesDensityAndFitsShortWindows() {
+        assertEquals(168, topOffsetPixels(64, 2.625f, 2090, 97))
+        assertEquals(224, topOffsetPixels(64, 3.5f, 2800, 130))
+        assertEquals(18, topOffsetPixels(128, 3.5f, 148, 130))
+        assertEquals(0, topOffsetPixels(128, 2f, 40, 70))
+    }
+
+    @Test fun noPositionClipsThePillOrMovesBackwards() {
+        for (density in listOf(1f, 1.5f, 2f, 2.625f, 3f, 3.5f, 4f)) {
+            for (height in listOf(160, 320, 720, 1080, 1536, 2400, 3120)) {
+                for (size in TimerStyle.SIZES) {
+                    val pill = PillGeometry(size * density, .57f, .26f).height.toInt()
+                    var previous = 0
+                    for (dp in TimerStyle.TOP_OFFSETS) {
+                        val offset = topOffsetPixels(dp, density, height, pill)
+                        assertTrue(offset >= previous)
+                        assertTrue(offset + pill <= maxOf(height, pill))
+                        previous = offset
+                    }
+                }
+            }
+        }
     }
 
     @Test fun backgroundAndNumbersCanBeChangedIndependently() {

@@ -2,18 +2,19 @@
 
 **[Download Scroll Timer for Android](https://github.com/williamzxng/scroll-timer/releases/latest/download/Scroll-Timer.apk)** · [Release notes](https://github.com/williamzxng/scroll-timer/releases/latest)
 
-A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` just below the status bar. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
+A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` near the top of the screen. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
 
 [Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
 
 ## Appearance
 
-- Tap a font sample to choose System, Condensed, Inter Light, Outfit or Bold. The preview uses sample time and never changes your daily total.
+- Tap a font sample to choose System, Condensed, Inter Light, Outfit or Bold. The sunset preview shows the same time as **Reels today**, including when paused.
+- Use **Vertical position** to move the timer up or down. The default leaves 64 dp below the status bar or camera cutout. Slide left for a smaller gap or right for a larger one, up to 128 dp. The preview shows the relative position.
 - Adjust the size (12–24 sp), number opacity (10–100%) and background opacity (0–100%). The pill scales with the digits.
 - Turn on **Animate digits** to gently roll and fade only the numbers that change. It starts off and respects Android’s animation setting.
-- Changes save automatically. **Reset** restores System, 16 sp, 85% numbers, 55% background and no animation. Your total and tracking preference stay the same.
+- Changes save automatically. **Reset** restores System, 16 sp, 64 dp from the safe top edge, 85% numbers, 55% background and no animation. Your total and tracking preference stay the same.
 
-**Testing so far.** On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab and on a public Reel link, stayed visible through swipes, paused on switching apps and resumed on return. The animation and midnight tests used a simulated viewer. Physical phones and Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
+**Testing so far.** On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab and on a public Reel link, stayed visible through swipes, paused on switching apps and resumed on return. The animation, rotation and midnight tests used a simulated viewer. [See the screen sizes and performance measurements](release/testing-0.5.0.md). Physical phones and Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
 
 ## Install on your phone
 
@@ -43,8 +44,9 @@ Scroll Timer has no internet permission. It stores only the local date, today’
 | Spend 10 seconds in Reels, 15 outside, then another 10 in Reels | Total increases by about 20 seconds |
 | Lock during playback, wait 15 seconds and unlock | Locked time is excluded. Resume only if the viewer is active |
 | Turn off Tracking and revisit the viewer | No timer or new time |
-| Select a font, adjust the three sliders and restart the app | The preview and the next Reel use the saved settings |
-| Turn on Animate digits | The preview advances without adding to today’s total. Only changed digits roll when Android animations are enabled |
+| Select a font, adjust the four sliders and restart the app | The preview and the next Reel use the saved settings |
+| Turn on Animate digits | Only changing digits roll during a Reel. The preview stays at today’s total while paused |
+| Rotate a device while viewing a Reel | Timer stays centred between the safe edges and keeps its vertical gap where space allows |
 | Tap Reset in Appearance | Only the appearance returns to its defaults |
 | Pause, reopen Scroll Timer and reboot the phone on the same day | Saved total persists. Check both switches again |
 | Continue across local midnight | Total starts from zero for the new day |

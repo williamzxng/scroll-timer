@@ -18,7 +18,8 @@ data class TimerStyle(
     val numbers: Int = 85,
     val background: Int = 55,
     val font: TimerFont = TimerFont.SYSTEM,
-    val animated: Boolean = false
+    val animated: Boolean = false,
+    val topOffsetDp: Int = 64
 ) {
     val textAlpha get() = alpha(numbers)
     val backgroundAlpha get() = alpha(background)
@@ -26,13 +27,15 @@ data class TimerStyle(
     fun bounded() = copy(
         size = size.coerceIn(SIZES),
         numbers = numbers.coerceIn(NUMBERS),
-        background = background.coerceIn(BACKGROUNDS)
+        background = background.coerceIn(BACKGROUNDS),
+        topOffsetDp = topOffsetDp.coerceIn(TOP_OFFSETS)
     )
 
     companion object {
         val SIZES = 12..24
         val NUMBERS = 10..100
         val BACKGROUNDS = 0..100
+        val TOP_OFFSETS = 0..128
         private fun alpha(percent: Int) = (percent * 255 + 50) / 100
     }
 }

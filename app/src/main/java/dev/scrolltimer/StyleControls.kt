@@ -25,24 +25,16 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
     )
     private val reset = activity.findViewById<View>(R.id.reset)
     private val size = activity.findViewById<SeekBar>(R.id.size)
+    private val position = activity.findViewById<SeekBar>(R.id.position)
     private val numbers = activity.findViewById<SeekBar>(R.id.number_opacity)
     private val background = activity.findViewById<SeekBar>(R.id.background_opacity)
     private val animate = activity.findViewById<Switch>(R.id.animate_digits)
     private var dragging: SeekBar? = null
     private var displayed: TimerStyle? = null
-    private var resumed = false
-    private var sampleSecond = 0
-    private val previewTick = object : Runnable {
-        override fun run() {
-            if (!resumed || displayed?.animated != true) return
-            sampleSecond++
-            pill.showTime(formatTime((37 * 60 + 42 + sampleSecond) * 1000L))
-            pill.postDelayed(this, 1000)
-        }
-    }
 
     init {
-        pill.label = activity.getString(R.string.sample)
+        pill.visibility = View.INVISIBLE
+        pill.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> positionPreview() }
         preview.apply {
             clipToOutline = true
             addView(pill, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
@@ -57,6 +49,7 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
             }
         }
         setup(size, TimerStyle.SIZES, 1)
+        setup(position, TimerStyle.TOP_OFFSETS, 1)
         setup(numbers, TimerStyle.NUMBERS, 5)
         setup(background, TimerStyle.BACKGROUNDS, 5)
         animate.setOnClickListener {
@@ -71,19 +64,20 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
         }
     }
 
-    fun setResumed(active: Boolean) {
-        resumed = active
-        updatePreview()
+    fun showTime(time: String) {
+        if (pill.visibility != View.VISIBLE) {
+            pill.label = time
+            pill.visibility = View.VISIBLE
+        } else {
+            pill.showTime(time)
+        }
     }
 
-    private fun updatePreview() {
-        pill.removeCallbacks(previewTick)
-        if (resumed && displayed?.animated == true) {
-            pill.postDelayed(previewTick, 350)
-        } else {
-            sampleSecond = 0
-            pill.label = activity.getString(R.string.sample)
-        }
+    private fun positionPreview() {
+        val style = displayed ?: return
+        val margin = 8 * preview.resources.displayMetrics.density
+        val travel = (preview.height - pill.height - 2 * margin).coerceAtLeast(0f)
+        pill.translationY = travel * (style.topOffsetDp.toFloat() / TimerStyle.TOP_OFFSETS.last - .5f)
     }
 
     private fun setup(bar: SeekBar, range: IntRange, step: Int) {
@@ -95,6 +89,7 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
                 if (!fromUser) return
                 val style = displayed?.copy(
                     size = size.progress,
+                    topOffsetDp = position.progress,
                     numbers = numbers.progress * 5,
                     background = background.progress * 5
                 ) ?: return
@@ -116,9 +111,11 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
     fun show(style: TimerStyle) {
         if (dragging != null || displayed == style) return
         size.progress = style.size
+        position.progress = style.topOffsetDp
         numbers.progress = style.numbers / 5
         background.progress = style.background / 5
         size.isEnabled = true
+        position.isEnabled = true
         numbers.isEnabled = true
         background.isEnabled = true
         animate.isEnabled = true
@@ -134,17 +131,17 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
             activity.findViewById<TextView>(R.id.font_value).text =
                 activity.findViewById<RadioButton>(id).contentDescription
         }
-        val motionChanged = displayed?.animated != style.animated
         displayed = style
         animate.isChecked = style.animated
         pill.applyStyle(style)
-        if (motionChanged) updatePreview()
+        positionPreview()
         fun value(bar: SeekBar, id: Int, format: Int, amount: Int) {
             val label = activity.getString(format, amount)
             activity.findViewById<TextView>(id).text = label
             bar.stateDescription = label
         }
         value(size, R.id.size_value, R.string.size_value, style.size)
+        value(position, R.id.position_value, R.string.position_value, style.topOffsetDp)
         value(numbers, R.id.number_opacity_value, R.string.percent_value, style.numbers)
         value(background, R.id.background_opacity_value, R.string.percent_value, style.background)
     }

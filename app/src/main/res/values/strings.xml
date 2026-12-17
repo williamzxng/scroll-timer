@@ -13,7 +13,8 @@
     <string name="reset">Reset</string>
     <string name="reset_style">Reset timer style</string>
     <string name="animate_digits">Animate digits</string>
-    <string name="sample" translatable="false">00:37:42</string>
+    <string name="position">Vertical position</string>
+    <string name="position_value">%1$d dp</string>
     <string name="size">Timer size</string>
     <string name="font">Font</string>
     <string name="font_sample" translatable="false">12</string>

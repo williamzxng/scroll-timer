@@ -14,7 +14,7 @@
         android:paddingTop="12dp"
         android:paddingBottom="16dp">
 
-        <LinearLayout style="@style/HorizontalRow">
+        <dev.scrolltimer.SettingsHeader style="@style/HorizontalRow">
 
             <TextView
                 style="@style/StyleLabel"
@@ -35,7 +35,7 @@
                 android:text="@string/tracking"
                 android:textColor="@color/secondary"
                 android:textSize="13sp" />
-        </LinearLayout>
+        </dev.scrolltimer.SettingsHeader>
 
         <TextView
             style="@style/RowLabel"
@@ -102,7 +102,7 @@
         <FrameLayout
             android:id="@+id/preview"
             android:layout_width="match_parent"
-            android:layout_height="104dp"
+            android:layout_height="112dp"
             android:layout_marginBottom="20dp"
             android:background="@drawable/preview_frame"
             android:importantForAccessibility="noHideDescendants">
@@ -112,7 +112,7 @@
                 android:layout_height="match_parent"
                 android:contentDescription="@null"
                 android:scaleType="centerCrop"
-                android:src="@drawable/preview_folds" />
+                android:src="@drawable/preview_landscape" />
         </FrameLayout>
 
         <LinearLayout style="@style/HorizontalRow">
@@ -175,6 +175,21 @@
 
         <SeekBar
             android:id="@id/size"
+            style="@style/TimerSlider" />
+
+        <LinearLayout style="@style/HorizontalRow">
+            <TextView
+                style="@style/StyleLabel"
+                android:labelFor="@+id/position"
+                android:text="@string/position" />
+
+            <TextView
+                android:id="@+id/position_value"
+                style="@style/StyleValue" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@id/position"
             style="@style/TimerSlider" />
 
         <LinearLayout style="@style/HorizontalRow">
