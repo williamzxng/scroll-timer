@@ -21,8 +21,8 @@ class TimerOverlay(private val service: AccessibilityService) {
 
     private fun createPill() = TextView(service).apply {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        setTextColor(Color.argb(217, 255, 255, 255)) // White at 85% opacity.
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         // Keep the white digits legible on bright frames without darkening the whole pill.
         setShadowLayer(dp(1).toFloat(), 0f, 0f, Color.argb(150, 0, 0, 0))
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)

@@ -4,7 +4,7 @@
 
 A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` just below the status bar. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
 
-The timer uses 15sp white digits on a translucent charcoal background. Install the update over the previous release to keep today's total.
+The timer uses 16sp white digits at 85% opacity on a charcoal background at 55% opacity. Install the update over the previous release to keep today's total.
 
 **Testing so far.** On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab, stayed visible through swipes, paused on switching apps and resumed on return. The midnight test used a simulated viewer. Physical phones and Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
 

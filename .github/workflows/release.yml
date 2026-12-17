@@ -18,11 +18,11 @@ jobs:
           persist-credentials: false
       - name: Verify the locally signed package
         run: |
-          echo "8b908c2ddef4f581fc00b2021873f831b89530b1d61d9f9153b2f7ca97238082  release/Scroll-Timer.apk" | sha256sum -c -
-      - name: Publish Scroll Timer 0.1.1
+          echo "cbfb73e7278919d07b1aa2c0b96f56897949d1e54ccd5dd2fed762620db8e65b  release/Scroll-Timer.apk" | sha256sum -c -
+      - name: Publish Scroll Timer 0.1.2
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.1 release/Scroll-Timer.apk \
-            --target "$GITHUB_SHA" --title "Scroll Timer 0.1.1 for Android" \
+          gh release create v0.1.2 release/Scroll-Timer.apk \
+            --target "$GITHUB_SHA" --title "Scroll Timer 0.1.2 for Android" \
             --notes-file release/notes.md --latest
