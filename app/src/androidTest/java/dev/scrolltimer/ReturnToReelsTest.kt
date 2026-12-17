@@ -3,6 +3,7 @@ package dev.scrolltimer
 import android.graphics.Rect
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -50,5 +51,37 @@ class ReturnToReelsTest {
 
     @Test fun aReturningInboxIsStillExcluded() {
         assertEquals(Verdict.OTHER_SCREEN, detect(921, id = "direct_inbox"))
+    }
+
+    @Test fun customViewerNeedsPageActionsAndOnlySmallNonEditableControlsSupplyRoles() = runBlocking {
+        suspend fun read(
+            bounds: Rect, action: AccessibilityAction? = null, label: String? = null,
+            selected: Boolean = false, editable: Boolean = false
+        ): UiNode {
+            @Suppress("DEPRECATION")
+            val node = AccessibilityNodeInfo.obtain().apply {
+                packageName = INSTAGRAM
+                isVisibleToUser = true
+                isClickable = label != null
+                isSelected = selected
+                isEditable = editable
+                isScrollable = action != null
+                contentDescription = label
+                setBoundsInScreen(bounds)
+                if (action != null) addAction(action)
+            }
+            return WindowReader.read(node, display, checkTabFirst = false, diagnostic = false).single()
+        }
+        for (action in listOf(AccessibilityAction.ACTION_PAGE_UP, AccessibilityAction.ACTION_PAGE_DOWN)) {
+            assertEquals(Kind.PAGER, read(display, action).kind)
+        }
+        assertEquals(Kind.OTHER, read(display, AccessibilityAction.ACTION_SCROLL_DOWN).kind)
+        val left = Rect(40, 1000, 180, 1140)
+        val top = Rect(420, 135, 630, 245)
+        assertEquals(Control.LIKE, read(left, label = "Like").control)
+        assertEquals(Control.NONE, read(left, label = "Like", editable = true).control)
+        assertEquals(Control.NONE, read(display, label = "Like").control)
+        assertEquals(Control.REELS_TAB, read(top, label = "Reels", selected = true).control)
+        assertEquals(Control.OTHER_TAB, read(top, label = "Home", selected = true).control)
     }
 }

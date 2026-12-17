@@ -4,7 +4,7 @@ const val INSTAGRAM = "com.instagram.android"
 
 // A deliberately small, content-free representation of a visible control.
 // Coordinates are percentages of the screen. Parent is an index in the same sample.
-enum class Control { REELS_TAB, LIKE, COMMENT, SHARE, NONE }
+enum class Control { REELS_TAB, OTHER_TAB, LIKE, COMMENT, SHARE, NONE }
 enum class Kind { BUTTON, IMAGE, LIST, PAGER, TEXT, INPUT, OTHER }
 
 data class UiNode(
@@ -22,11 +22,16 @@ data class UiNode(
 ) {
     val large get() = right - left >= 75 && bottom - top >= 60
     val onRail get() = (left + right) / 2 >= 80 && right - left <= 25 && bottom - top <= 18
+    val compact get() = right - left in 1..30 && bottom - top in 1..18
+    val nearSide get() = (left + right) / 2 !in 31..69
+    val navigation get() = selected && compact &&
+        (top >= 75 || bottom <= 25 || right <= 20 || left >= 80)
+    val largeScroller get() = large && (scrollable || kind == Kind.PAGER)
 }
 
 enum class Verdict(val viewing: Boolean) {
     OTHER_SCREEN(false), INSUFFICIENT_EVIDENCE(false),
-    VIEWER(true), VIEWER_CONTROLS(true), REELS_TAB_WITH_CONTROLS(true)
+    VIEWER(true), VIEWER_CONTROLS(true), REELS_TAB_WITH_CONTROLS(true), VIEWER_LAYOUT(true)
 }
 
 /**
@@ -46,7 +51,8 @@ object ReelsDetector {
     private val exitTabs = setOf("feed_tab", "direct_tab", "search_tab", "profile_tab")
     fun isExitTab(id: String) = id in exitTabs
     fun rulesOutViewer(node: UiNode) = node.id in blockingIds ||
-        (node.selected && node.top >= 75 && isExitTab(node.id))
+        (node.selected && node.top >= 75 && isExitTab(node.id)) ||
+        (node.navigation && (isExitTab(node.id) || node.control == Control.OTHER_TAB))
 
     private val viewerIds = setOf(
         VIEWER_PAGER, "clips_viewer_pager", "clips_viewer_container",
@@ -73,20 +79,57 @@ object ReelsDetector {
         if (nodes.any(::rulesOutViewer)) return Verdict.OTHER_SCREEN
         if (nodes.any { it.large && it.id in viewerIds }) return Verdict.VIEWER
 
+        if (nodes.none { it.largeScroller }) return Verdict.INSUFFICIENT_EVIDENCE
         val rail = nodes.filter { it.onRail }
         val specific = rail.mapNotNull { viewerActions[it.id] }.toSet()
-        val fullPager = nodes.any { it.large && (it.scrollable || it.kind == Kind.PAGER) }
-        if (specific.size >= 2 && fullPager) return Verdict.VIEWER_CONTROLS
+        if (specific.size >= 2) return Verdict.VIEWER_CONTROLS
 
-        val selectedTab = nodes.any {
-            it.selected && it.top >= 75 && (it.id in tabIds || it.control == Control.REELS_TAB)
+        val tab = nodes.firstOrNull {
+            it.navigation && (it.id in tabIds || it.control == Control.REELS_TAB)
+        } ?: return Verdict.INSUFFICIENT_EVIDENCE
+
+        val actions = nodes.indices.filter { nodes[it].isAction() }
+        if (actions.size != 3) return Verdict.INSUFFICIENT_EVIDENCE
+        val buttons = actions.map { nodes[it] }
+        if (!hasActionColumn(buttons)) return Verdict.INSUFFICIENT_EVIDENCE
+
+        val owner = scrollingParent(nodes, actions.first())
+        if (actions.any { scrollingParent(nodes, it) != owner }) return Verdict.INSUFFICIENT_EVIDENCE
+        // Instagram can put the familiar right-hand controls above the video
+        // as siblings. Keep supporting this layout with the bottom tab.
+        if (tab.top >= 75 && buttons.all { it.onRail }) return Verdict.REELS_TAB_WITH_CONTROLS
+
+        // In a changed layout, a normal list is ambiguous. Require the
+        // controls to be children of the same full-screen page viewer.
+        return if (owner >= 0 && nodes[owner].kind == Kind.PAGER) Verdict.VIEWER_LAYOUT
+        else Verdict.INSUFFICIENT_EVIDENCE
+    }
+
+    private fun scrollingParent(nodes: List<UiNode>, index: Int): Int {
+        // The reader visits parents before children. Ignore invalid links.
+        var child = index
+        while (nodes[child].parent in 0 until child) {
+            child = nodes[child].parent
+            if (nodes[child].largeScroller) return child
         }
-        val actions = rail.map { viewerActions[it.id] ?: it.control }
-        if (selectedTab && fullPager && Control.LIKE in actions &&
-            Control.COMMENT in actions && Control.SHARE in actions
-        ) return Verdict.REELS_TAB_WITH_CONTROLS
+        return -1
+    }
 
-        return Verdict.INSUFFICIENT_EVIDENCE
+    private fun UiNode.action() = viewerActions[id] ?: control
+    private fun UiNode.isAction() = clickable && compact && when (action()) {
+        Control.LIKE, Control.COMMENT, Control.SHARE -> true
+        else -> false
+    }
+
+    // Infer the side and order from this window. A row of feed buttons or
+    // actions scattered across several cards cannot establish a viewer.
+    private fun hasActionColumn(buttons: List<UiNode>): Boolean {
+        if (buttons.map { it.action() }.distinct().size != 3) return false
+        val centres = buttons.map { (it.left + it.right) / 2 }
+        if (!buttons.all { it.nearSide } || centres.max() - centres.min() > 6) return false
+        return buttons.sortedBy { it.top }.zipWithNext().all { (above, below) ->
+            below.top >= above.bottom && below.top - above.bottom <= 15
+        }
     }
 }
 
@@ -103,6 +146,12 @@ fun buttonRole(label: CharSequence?): Control {
     if (label == null || label.length > 12) return Control.NONE
     return when {
         "Reels".contentEquals(label, ignoreCase = true) -> Control.REELS_TAB
+        "Home".contentEquals(label, ignoreCase = true) ||
+            "Messages".contentEquals(label, ignoreCase = true) ||
+            "Search".contentEquals(label, ignoreCase = true) ||
+            "Explore".contentEquals(label, ignoreCase = true) ||
+            "Profile".contentEquals(label, ignoreCase = true) ||
+            "Stories".contentEquals(label, ignoreCase = true) -> Control.OTHER_TAB
         "Like".contentEquals(label, ignoreCase = true) ||
             "Unlike".contentEquals(label, ignoreCase = true) -> Control.LIKE
         "Comment".contentEquals(label, ignoreCase = true) ||

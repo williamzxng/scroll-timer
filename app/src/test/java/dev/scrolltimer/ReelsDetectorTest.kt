@@ -14,6 +14,10 @@ class ReelsDetectorTest {
     private val controls = listOf(
         action("", Control.LIKE, 45), action("", Control.COMMENT, 54), action("", Control.SHARE, 63)
     )
+    private val topTab = tab.copy(id = "", parent = -1, top = 4, bottom = 12, control = buttonRole("Reels"))
+    private val pager = page("").copy(kind = Kind.PAGER, top = 13)
+    private val group = UiNode("", Kind.OTHER, 0, 0, 30, 18, 80)
+    private val leftButtons = controls.map { it.copy(left = 3, right = 14, parent = 1) }
 
     @Test fun fastEntryRequiresBothVerifiedControls() {
         val viewer = page("clips_viewer_view_pager")
@@ -31,6 +35,65 @@ class ReelsDetectorTest {
         assertFalse(ReelsDetector.evaluate(listOf(tab)).viewing)
         assertFalse(ReelsDetector.evaluate(listOf(tab, page(""))).viewing)
         assertEquals(Verdict.REELS_TAB_WITH_CONTROLS, ReelsDetector.evaluate(listOf(tab, page("")) + controls))
+    }
+
+    @Test fun rearrangedViewerWorksWithoutAnyIdsOnEitherSide() {
+        for (left in listOf(2, 20, 67, 86)) {
+            val reordered = leftButtons.map {
+                it.copy(left = left, right = left + 10, control = when (it.control) {
+                    Control.LIKE -> buttonRole("Send")
+                    Control.COMMENT -> buttonRole("Unlike")
+                    else -> buttonRole("Comments")
+                })
+            }
+            val nodes = listOf(pager, group.copy(left = left, right = left + 10), topTab) + reordered.reversed()
+            assertEquals(Verdict.VIEWER_LAYOUT, ReelsDetector.evaluate(nodes))
+        }
+    }
+
+    @Test fun renamedIdsDoNotNeedToBeLearnedOrRemembered() {
+        val nodes = listOf(pager, group, topTab) + leftButtons
+        repeat(10) { version ->
+            val renamed = nodes.mapIndexed { i, node -> node.copy(id = "updated_${version}_$i") }
+            assertEquals(Verdict.VIEWER_LAYOUT, ReelsDetector.evaluate(renamed))
+            assertFalse(ReelsDetector.evaluate(renamed.map { it.copy(selected = false) }).viewing)
+        }
+    }
+
+    @Test fun changedLayoutRequiresAPagerAndASelectedReelsTab() {
+        val viewer = listOf(pager, group, topTab) + leftButtons
+        for (other in listOf(
+            pager.copy(kind = Kind.LIST), pager.copy(right = 65), pager.copy(bottom = 41)
+        )) assertFalse(ReelsDetector.evaluate(listOf(other) + viewer.drop(1)).viewing)
+        for (other in listOf(
+            topTab.copy(selected = false), topTab.copy(control = Control.NONE),
+            topTab.copy(left = 35, right = 52, top = 45, bottom = 55)
+        )) assertFalse(ReelsDetector.evaluate(listOf(pager, group, other) + leftButtons).viewing)
+        assertFalse(ReelsDetector.evaluate(viewer.dropLast(1)).viewing)
+    }
+
+    @Test fun actionsMustBeDistinctAlignedAndInOneViewer() {
+        val base = listOf(pager, group, topTab) + leftButtons.take(2)
+        val share = leftButtons.last()
+        for (other in listOf(
+            share.copy(left = 86, right = 98), share.copy(top = 54, bottom = 60),
+            share.copy(top = 88, bottom = 94), share.copy(control = Control.LIKE),
+            share.copy(clickable = false), share.copy(parent = -1), share.copy(parent = 999)
+        )) assertFalse(ReelsDetector.evaluate(base + other).viewing)
+        val secondViewer = base + pager + share.copy(parent = base.size)
+        assertFalse(ReelsDetector.evaluate(secondViewer).viewing)
+        assertFalse(ReelsDetector.evaluate(base + share + share).viewing)
+    }
+
+    @Test fun selectedOtherNavigationWinsEvenWithRenamedIdsAndAStaleViewer() {
+        val viewer = listOf(pager, group, topTab) + leftButtons
+        for (name in listOf("Messages", "Home", "Explore", "Search", "Stories", "Profile")) {
+            val other = topTab.copy(id = "new_destination", control = buttonRole(name))
+            assertEquals(Verdict.OTHER_SCREEN, ReelsDetector.evaluate(viewer + other))
+            assertEquals(Verdict.OTHER_SCREEN, ReelsDetector.evaluate(listOf(page("clips_viewer_root"), other)))
+            assertTrue(ReelsDetector.evaluate(viewer + other.copy(selected = false)).viewing)
+        }
+        assertEquals(Control.NONE, buttonRole("My profile"))
     }
 
     @Test fun selectedMessagesTabOverridesAStaleViewerButItsIconAloneDoesNot() {

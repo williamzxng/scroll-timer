@@ -3,6 +3,7 @@ package dev.scrolltimer
 import android.graphics.Rect
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import kotlin.math.roundToInt
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -55,17 +56,28 @@ object WindowReader {
                         "android.widget.ListView", "androidx.recyclerview.widget.RecyclerView" -> Kind.LIST
                         else -> Kind.OTHER
                     }
-                    val role = if ((node.isClickable || node.isSelected) && !node.isEditable &&
-                        (x(rect.left) >= 65 || y(rect.top) >= 75)
-                    ) buttonRole(node.contentDescription) else Control.NONE
-                    index = nodes.size
-                    nodes.add(
-                        UiNode(
-                            safeResourceId(node.viewIdResourceName), kind, parent,
-                            x(rect.left), y(rect.top), x(rect.right), y(rect.bottom),
-                            node.isSelected, node.isScrollable, node.isClickable, role
-                        )
+                    val item = UiNode(
+                        safeResourceId(node.viewIdResourceName), kind, parent,
+                        x(rect.left), y(rect.top), x(rect.right), y(rect.bottom),
+                        node.isSelected, node.isScrollable, node.isClickable
                     )
+                    index = nodes.size
+                    nodes.add(when {
+                        // Some custom viewers expose paging actions without a
+                        // ViewPager class. Ordinary up/down scrolling doesn't qualify.
+                        item.large && kind != Kind.PAGER && node.actionList.any {
+                            it.id == AccessibilityAction.ACTION_PAGE_UP.id ||
+                                it.id == AccessibilityAction.ACTION_PAGE_DOWN.id
+                        } -> item.copy(kind = Kind.PAGER)
+                        // Compare only fixed, short accessibility labels on
+                        // navigation and small side controls. Never read node text.
+                        (item.navigation || (item.clickable && item.compact && item.nearSide)) &&
+                            !node.isEditable -> {
+                            val role = buttonRole(node.contentDescription)
+                            if (role == Control.NONE) item else item.copy(control = role)
+                        }
+                        else -> item
+                    })
                     if (!diagnostic && ReelsDetector.rulesOutViewer(nodes.last())) {
                         excluded = true
                         return

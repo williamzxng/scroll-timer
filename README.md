@@ -20,6 +20,8 @@ A small timer for Instagram Reels. It shows today’s total just below the statu
 
 **Screen sizes.** Reels Timer uses the Balance icon in the launcher and app header. On shorter screens it reduces the spacing around controls without shrinking their touch targets. We checked [Galaxy S25 and S25+ resolutions](https://developer.samsung.com/galaxy-emulator-skin/galaxy-s.html) on stock Android 16 at 1080 × 2340 (480 dpi) and 1440 × 3120 (560 dpi). The densities are test settings. The layout previews use sample times and illustrated frames. On a physical Galaxy S25+ the compact timer was centred directly below the status bar in seven checks on the Reels tab. In a simulated viewer it expanded at one hour and returned to minutes and seconds at midnight without replacing its window.
 
+**Reels detection in 0.7.6.** If Instagram renames its controls or moves the Reels tab, the timer can also recognise some layouts from the selected tab and a column of Like, Comment and Share buttons. The buttons can change order or switch sides. For a rearranged layout they must belong to the same full-screen page viewer. This check runs locally and saves no screen content. The fallback recognises short English labels. If Instagram removes those labels and the familiar identifiers, the app may need another update.
+
 **Timer visibility.** Since 0.6.3, a window announcement from another app triggers a check of the active window before the timer hides. If Instagram briefly stops reporting viewer controls, Reels Timer keeps an active timer visible and schedules one fresh check after 220 ms. New timing still requires positive Reels evidence. A confirmed exit, screen lock or app switch skips the wait. When an exit is ambiguous, the last fraction of a second can count towards the total.
 
 **Testing so far.** In an Android 16 emulator we kept the same simulated Reel open and ran a second test app with a floating counter. Changing its digits alone caused no flicker. When it also sent six window state events, 0.6.2 hid and restored its timer six times. Version 0.6.3 stayed visible through all six and hid when the viewer closed. It also stayed visible through six short interruptions to the viewer controls. The signed update was visible in 32 of 32 checks on a public Reel in the emulator and gone after switching back to settings. Those simulator results do not establish the cause of a particular device’s flicker.
@@ -92,7 +94,7 @@ Open this folder in Android Studio. Let Gradle sync. For a fresh Mac, install An
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-To run the four Android tests on a dedicated emulator, use `./gradlew :app:connectedDebugAndroidTest`. They pass synthetic accessibility nodes to the detector without opening Instagram or requiring a login.
+To run the Android tests on a dedicated emulator, use `./gradlew :app:connectedDebugAndroidTest`. They check the timer, icons and detection with synthetic controls, without opening Instagram or requiring a login.
 
 The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. The app targets Android 16 and supports Android 12 or later. Debug and release APKs use different signing keys. Uninstalling to switch between them clears the saved total.
 

@@ -1,7 +1,7 @@
-**Animate digits is off by default** on new installs and after **Appearance → Reset**. Turn it on to make changing digits roll and fade.
+**Improved Reels detection.** Reels Timer can now recognise some layouts even if Instagram renames its controls, moves the Reels tab or rearranges the action buttons. The check runs on your device. Major Instagram changes may still require an update.
 
-Updates keep your saved choices and today’s total. All other defaults are unchanged, including 35% number opacity and Hide zero hours on.
+The timer, settings, defaults and permissions are unchanged from v0.7.5. Install as an update to keep your preferences and today’s total.
 
 **APK SHA-256**
 
-`1ccce9579088a5544093d34b8d7222ea9d4acd5c67a8b7e472413b111894f1a4`
+`5774bb494db54ff9c5b0bbf08901f5172da723c825c19beaa4649a6ca78b91b0`

@@ -44,7 +44,7 @@ capture_screen() {
             printf '%s\n' "$data" > "$folder/$name.txt"
             verdict="$(printf '%s\n' "$data" | awk 'NR == 1 {print $2}')"
             case "$verdict" in
-                verdict=VIEWER|verdict=VIEWER_CONTROLS|verdict=REELS_TAB_WITH_CONTROLS) actual=visible ;;
+                verdict=VIEWER|verdict=VIEWER_CONTROLS|verdict=REELS_TAB_WITH_CONTROLS|verdict=VIEWER_LAYOUT) actual=visible ;;
                 *) actual=hidden ;;
             esac
             printf '%s   expected %s   predicted %s   %s\n' "$name" "$expected" "$actual" "$verdict" | tee -a "$folder/summary.txt"
