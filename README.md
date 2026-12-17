@@ -6,7 +6,7 @@ Reels Timer was formerly called Scroll Timer. The existing download link and APK
 
 A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` near the top of the screen. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
 
-[App icon](release/icon-options.png) · [Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
+[Balance icon](release/icon-options.png) · [S25 and S25+ layout previews](release/galaxy-layouts.png) · [Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
 
 ## Appearance
 
@@ -15,6 +15,8 @@ A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` 
 - Adjust the size (12–24 sp), number opacity (10–100%) and background opacity (0–100%). The pill scales with the digits.
 - Turn on **Animate digits** to gently roll and fade only the numbers that change. It starts off and respects Android’s animation setting.
 - Changes save automatically. **Reset** restores System, 16 sp, 64 dp from the safe top edge, 85% numbers, 55% background and no animation. Your total and tracking preference stay the same.
+
+**Screen sizes.** Version 0.6.1 uses the Balance icon in the launcher and app header. On shorter screens it reduces the spacing around controls without shrinking their touch targets. We checked [Galaxy S25 and S25+ resolutions](https://developer.samsung.com/galaxy-emulator-skin/galaxy-s.html) on stock Android 16 at 1080 × 2340 (480 dpi) and 1440 × 3120 (560 dpi). The densities are test settings. The layout previews use sample times and illustrated frames. In a simulated viewer, the timer stayed centred 64 dp below the safe top edge and hid on exit at both sizes. Samsung One UI and the physical camera cutout still need a device check.
 
 **Testing so far.** [Version 0.6.0 return times](release/testing-0.6.0.md) cover app switching and a font change. On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab and on a public Reel link, stayed visible through swipes, paused on switching apps and resumed on return. The animation, rotation and midnight tests used a simulated viewer. [See the screen sizes and performance measurements](release/testing-0.5.0.md). Physical phones and Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
 

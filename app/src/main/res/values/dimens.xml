@@ -1,0 +1,10 @@
+<resources>
+    <dimen name="page_top">6dp</dimen>
+    <dimen name="today_top">10dp</dimen>
+    <dimen name="total_bottom">12dp</dimen>
+    <dimen name="total_text">48sp</dimen>
+    <dimen name="appearance_height">48dp</dimen>
+    <dimen name="preview_height">88dp</dimen>
+    <dimen name="preview_bottom">10dp</dimen>
+    <dimen name="fonts_bottom">9dp</dimen>
+</resources>

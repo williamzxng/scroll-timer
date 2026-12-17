@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="24dp"
-        android:paddingTop="12dp"
+        android:paddingTop="@dimen/page_top"
         android:paddingBottom="16dp">
 
         <dev.scrolltimer.SettingsHeader style="@style/HorizontalRow">
@@ -39,7 +39,7 @@
 
         <TextView
             style="@style/RowLabel"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/today_top"
             android:gravity="center"
             android:letterSpacing="0.13"
             android:text="@string/today"
@@ -51,8 +51,8 @@
             android:id="@+id/total"
             style="@style/RowLabel"
             android:layout_marginTop="6dp"
-            android:layout_marginBottom="28dp"
-            android:autoSizeMaxTextSize="60sp"
+            android:layout_marginBottom="@dimen/total_bottom"
+            android:autoSizeMaxTextSize="@dimen/total_text"
             android:autoSizeMinTextSize="22sp"
             android:autoSizeStepGranularity="1sp"
             android:autoSizeTextType="uniform"
@@ -62,13 +62,13 @@
             android:letterSpacing="-0.055"
             android:maxLines="1"
             android:text="@string/placeholder"
-            android:textSize="60sp" />
+            android:textSize="@dimen/total_text" />
 
         <View style="@style/Rule" />
 
         <LinearLayout
             style="@style/HorizontalRow"
-            android:minHeight="58dp">
+            android:minHeight="@dimen/appearance_height">
 
             <TextView
                 style="@style/StyleLabel"
@@ -102,8 +102,8 @@
         <FrameLayout
             android:id="@+id/preview"
             android:layout_width="match_parent"
-            android:layout_height="112dp"
-            android:layout_marginBottom="20dp"
+            android:layout_height="@dimen/preview_height"
+            android:layout_marginBottom="@dimen/preview_bottom"
             android:background="@drawable/preview_frame"
             android:importantForAccessibility="noHideDescendants">
 
@@ -132,7 +132,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="-3dp"
             android:layout_marginTop="6dp"
-            android:layout_marginBottom="18dp"
+            android:layout_marginBottom="@dimen/fonts_bottom"
             android:orientation="horizontal"
             android:saveEnabled="false">
 

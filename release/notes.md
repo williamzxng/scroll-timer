@@ -1,13 +1,11 @@
-**Reels Timer** is the new name for Scroll Timer. Tap **Update** on your existing installation. Your daily total, tracking preference and appearance settings carry over. The APK filename stays the same for existing download links.
+The **Balance** icon gives the timer ring a medium weight and adds subtle shading to the play button. It appears in the launcher and inside Reels Timer.
 
-- The lighter icon combines a thin timer ring and a play symbol on white.
-- Returning to a Reel is faster. The detector measures the viewer within Instagram’s window while Android slides the app into view.
-- The same checks still exclude messages, feeds and small video previews.
+On shorter displays the settings take up less vertical space. All four sliders and the animation switch fit above the navigation bar in both [Galaxy layout previews](https://github.com/williamzxng/scroll-timer/blob/v0.6.1/release/galaxy-layouts.png).
 
-On first install, enable **Tracking** and tap **Accessibility → Set up**. On Samsung, select **Installed apps → Reels Timer**. The service recognises Reels on your device. The app has no internet permission.
+Tap **Update** to keep today’s total and your preferences. On a first install, turn on **Tracking** and tap **Accessibility → Set up**. On Samsung, choose **Installed apps → Reels Timer**.
 
-All 36 unit tests and four Android tests passed. The timer appeared on 12 of 12 returns to a real public Reel on an Android 16 emulator. Physical device testing is still outstanding.
+All 36 unit tests and four Android tests passed. We checked the layout and timer placement on stock Android 16 at the Galaxy S25 and S25+ screen resolutions using a simulated viewer. Testing on a physical Samsung phone is still outstanding.
 
 **APK SHA-256**
 
-`3c1e2a7e7403a120db68b1b1c6522f05e99d02b82e2aca94c752c968be2fd5fd`
+`353a71902d50569e3a9a87cc153b75c3301a4e1cb9f076f74cbe88e53dcd2ceb`
