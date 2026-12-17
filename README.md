@@ -8,6 +8,8 @@ A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` 
 
 ## Install on your phone
 
+[![Scan to download the APK](release/download.png)](https://github.com/williamzxng/scroll-timer/releases/latest/download/Scroll-Timer.apk)
+
 1. Open the download link on an Android 12 or newer phone. Tap **Scroll-Timer.apk** in Downloads, then **Install**. No computer or USB debugging is required.
 2. Open Scroll Timer. Turn on **Track Reels** and tap **Open accessibility settings**.
 3. On a [Samsung Galaxy](https://www.samsung.com/us/support/answer/ANS10001906/), select **Installed apps → Scroll Timer**. Read the system prompt and enable access if you trust the app.

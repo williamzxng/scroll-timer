@@ -1,0 +1,28 @@
+name: Publish signed Android package
+on:
+  push:
+    branches: [main]
+    paths: [release/Scroll-Timer.apk]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'williamzxng/scroll-timer' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the locally signed package
+        run: |
+          echo "fe1baf336a17e2b3468a9ee2794d70363e29c75d3f6a954787cac41389335af3  release/Scroll-Timer.apk" | sha256sum -c -
+      - name: Publish Scroll Timer 0.1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 release/Scroll-Timer.apk \
+            --target "$GITHUB_SHA" --title "Scroll Timer 0.1.0 for Android" \
+            --notes-file release/notes.md --latest
