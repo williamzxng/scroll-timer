@@ -1,0 +1,8 @@
+<resources>
+    <color name="surface">#101113</color>
+    <color name="panel">#1D2024</color>
+    <color name="ink">#F7F8FA</color>
+    <color name="secondary">#B7BDC6</color>
+    <color name="divider">#34383D</color>
+    <color name="accent">#70D4B8</color>
+</resources>

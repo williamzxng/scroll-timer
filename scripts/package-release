@@ -1,0 +1,19 @@
+#!/bin/bash
+# Build the single, signed release APK. Keep signing material outside this checkout.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+tools="$sdk/build-tools/36.0.0"
+keys="${SCROLL_TIMER_KEYS:-$HOME/.android/scroll-timer-release}"
+out=app/build/outputs/apk/release
+if [[ ! -f "$keys/signing.p12" || ! -f "$keys/signing.pass" ]]; then
+    echo "Missing local signing key. See README.md for the one-time setup." >&2
+    exit 1
+fi
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+"$tools/zipalign" -c -P 16 4 "$out/app-release-unsigned.apk"
+"$tools/apksigner" sign --ks "$keys/signing.p12" --ks-key-alias scroll-timer \
+    --ks-pass "file:$keys/signing.pass" --v4-signing-enabled false \
+    --out "$out/Scroll-Timer.apk" "$out/app-release-unsigned.apk"
+"$tools/apksigner" verify --verbose "$out/Scroll-Timer.apk"
+shasum -a 256 "$out/Scroll-Timer.apk"

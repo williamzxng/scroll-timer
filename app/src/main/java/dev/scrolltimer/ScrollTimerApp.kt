@@ -1,0 +1,103 @@
+package dev.scrolltimer
+
+import android.app.Application
+import android.os.SystemClock
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
+import java.io.File
+import java.io.IOException
+import java.time.ZonedDateTime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.launch
+
+data class TimerState(val enabled: Boolean, val total: DayTotal, val viewing: Boolean)
+
+class ScrollTimerApp : Application() {
+    // Activity and service share one main-thread timer and one ordered DataStore writer.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mutableState = MutableStateFlow<TimerState?>(null)
+    val state = mutableState.asStateFlow()
+    private val saves = Channel<TimerState>(Channel.CONFLATED)
+    private lateinit var timer: DailyTimer
+    private var lastSave = 0L
+
+    override fun onCreate() {
+        super.onCreate()
+        val tracking = booleanPreferencesKey("enabled")
+        val date = longPreferencesKey("local_day")
+        val duration = longPreferencesKey("milliseconds")
+        val store = PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { File(noBackupFilesDir, "today.preferences_pb") }
+        )
+        scope.launch {
+            val prefs = store.data.retryWhen { cause, _ ->
+                if (cause !is IOException) return@retryWhen false
+                delay(2000)
+                true
+            }.first()
+            val now = moment()
+            timer = DailyTimer(DayTotal(prefs[date] ?: now.day, prefs[duration] ?: 0L))
+            val initial = TimerState(prefs[tracking] ?: false, timer.update(now), false)
+            mutableState.value = initial
+            if (prefs[date] != null && prefs[date] != now.day) saves.trySend(initial)
+
+            for (pending in saves) {
+                var latest = pending
+                while (true) {
+                    try {
+                        store.edit {
+                            it[tracking] = latest.enabled
+                            it[date] = latest.total.day
+                            it[duration] = latest.total.millis
+                        }
+                        break
+                    } catch (_: IOException) {
+                        delay(2000)
+                        latest = saves.tryReceive().getOrNull() ?: latest
+                    }
+                }
+            }
+        }
+    }
+
+    fun setEnabled(enabled: Boolean) {
+        update(enabled = enabled)
+    }
+
+    fun setViewing(viewing: Boolean) {
+        update(viewing = viewing)
+    }
+
+    // Called from events and the display tick. Returns the delay to the next displayed second.
+    fun update(enabled: Boolean? = null, viewing: Boolean? = null, flush: Boolean = false): Long {
+        val previous = state.value ?: return 1000
+        val now = moment()
+        val on = enabled ?: previous.enabled
+        val active = on && (viewing ?: previous.viewing)
+        val next = TimerState(on, timer.update(now, active), active)
+        mutableState.value = next
+        if (active && !previous.viewing) lastSave = now.uptimeMillis
+        if (flush || next.enabled != previous.enabled || previous.viewing && !active ||
+            previous.total.day != next.total.day || active && now.uptimeMillis - lastSave >= 5000
+        ) {
+            lastSave = now.uptimeMillis
+            saves.trySend(next)
+        }
+        return timer.nextTickMillis(now)
+    }
+
+    private fun moment() = Moment(ZonedDateTime.now(), SystemClock.elapsedRealtime())
+}

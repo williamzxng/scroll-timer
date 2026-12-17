@@ -1,0 +1,92 @@
+#!/bin/bash
+# Scroll Timer's Mac helper. Targets one USB phone, never a running emulator.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+adb="$sdk/platform-tools/adb"
+apk="app/build/outputs/apk/debug/app-debug.apk"
+if [[ ! -x "$adb" ]]; then
+    echo "Install Android SDK Platform-Tools in Android Studio first." >&2
+    exit 1
+fi
+
+phone() { "$adb" -d "$@" </dev/null; }
+check_phone() {
+    if ! phone get-state 2>/dev/null | grep -q '^device$'; then
+        echo "Connect one unlocked phone by USB. Enable USB debugging and approve this Mac on the phone." >&2
+        exit 1
+    fi
+    printf 'Connected to %s\n' "$(phone shell getprop ro.product.model)"
+}
+
+inspect_window() {
+    local response
+    response="$(phone shell am broadcast --user current -a dev.scrolltimer.INSPECT -p dev.scrolltimer)"
+    if [[ "$response" != *"SCROLL_TIMER verdict="* ]]; then
+        echo "No snapshot. Check the debug app, Track Reels and accessibility access. Open Instagram and try again." >&2
+        return 1
+    fi
+    # Keep only the fixed schema emitted by DebugProbe. Skip all adb framing.
+    printf '%s\n' "$response" | awk '
+        /SCROLL_TIMER verdict=/ { sub(/^.*SCROLL_TIMER/, "SCROLL_TIMER"); print; next }
+        /^index parent kind id bounds%/ { print; next }
+        /^[0-9]+ -?[0-9]+ [A-Z]+ [a-zA-Z0-9_-]+ [0-9,]+ (true|false) (true|false) (true|false) [A-Z_]+$/ { print }
+    '
+}
+
+capture_screen() {
+    local name="$1" expected="$2" prompt="$3" reply data actual verdict
+    while true; do
+        printf '\n%s\nPress Return once the screen settles, or type s to skip. ' "$prompt"
+        read -r reply
+        if [[ "$reply" == "s" ]]; then return; fi
+        if data="$(inspect_window)"; then
+            printf '%s\n' "$data" > "$folder/$name.txt"
+            verdict="$(printf '%s\n' "$data" | awk 'NR == 1 {print $2}')"
+            case "$verdict" in
+                verdict=VIEWER|verdict=VIEWER_CONTROLS|verdict=REELS_TAB_WITH_CONTROLS) actual=visible ;;
+                *) actual=hidden ;;
+            esac
+            printf '%s   expected %s   predicted %s   %s\n' "$name" "$expected" "$actual" "$verdict" | tee -a "$folder/summary.txt"
+            return
+        fi
+    done
+}
+
+case "${1:-help}" in
+    check) check_phone ;;
+    install)
+        check_phone
+        ./gradlew :app:assembleDebug
+        phone install -r "$apk"
+        phone shell am start -n dev.scrolltimer/.MainActivity
+        echo "Turn on Track Reels and use Open accessibility settings to enable Scroll Timer."
+        ;;
+    inspect)
+        check_phone
+        inspect_window
+        ;;
+    calibrate)
+        check_phone
+        umask 077
+        folder="diagnostics/$(date +%Y%m%d-%H%M%S)"
+        mkdir -p "$folder"
+        echo "This saves one content-free layout per step on your Mac. Check whether the pill actually appears too."
+        capture_screen home hidden "Show the Instagram home feed, including an inline video if possible."
+        capture_screen tab visible "Tap the Reels tab and let a Reel play."
+        capture_screen swipe visible "Swipe up to the next Reel."
+        capture_screen stories hidden "Return home and open a Story."
+        capture_screen explore hidden "Open the Explore grid."
+        capture_screen explore_reel visible "Open a Reel from Explore in the full-screen viewer."
+        capture_screen profile hidden "Open a profile and select its Reels grid."
+        capture_screen profile_reel visible "Open a Reel from that profile."
+        capture_screen inbox hidden "Open the DM inbox."
+        capture_screen thread hidden "Open a chat with an existing shared Reel. Leave the preview in the thread."
+        capture_screen shared_reel visible "Open that shared Reel full-screen."
+        capture_screen back hidden "Go back to the chat."
+        echo
+        echo "Results are in $folder. A prediction alone does not verify the overlay."
+        echo "Check app switching, screen lock and resume separately using README.md."
+        ;;
+    *) echo "Use ./scripts/phone check | install | inspect | calibrate" ;;
+esac

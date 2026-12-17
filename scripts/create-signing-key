@@ -1,0 +1,11 @@
+#!/bin/bash
+# Generate a new identity once. Never replace it when building an update.
+set -euo pipefail
+umask 077
+keys="${SCROLL_TIMER_KEYS:-$HOME/.android/scroll-timer-release}"
+mkdir -p "$(dirname "$keys")"
+mkdir "$keys"
+openssl rand -hex 32 > "$keys/signing.pass"
+keytool -genkeypair -keystore "$keys/signing.p12" -storetype PKCS12 \
+    -storepass:file "$keys/signing.pass" -alias scroll-timer -keyalg RSA \
+    -keysize 3072 -validity 12000 -dname "CN=Scroll Timer"

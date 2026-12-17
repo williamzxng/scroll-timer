@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Scroll Timer</string>
+    <string name="today">Today’s Reels time</string>
+    <string name="placeholder" translatable="false">--:--:--</string>
+    <string name="tracking">Track Reels</string>
+    <string name="accessibility">Accessibility access</string>
+    <string name="granted">Enabled</string>
+    <string name="needed">Off</string>
+    <string name="settings">Open accessibility settings</string>
+    <string name="explanation">Scroll Timer uses accessibility to recognise the Reels viewer from Instagram’s controls and show your timer. It checks when you leave so the timer stops.\n\nOnly today’s total, the date and your tracking preference are saved on this phone. No Instagram content is saved or sent.</string>
+    <string name="service_description">Recognises the Reels viewer from Instagram’s controls, shows a timer and pauses when you leave. Scroll Timer saves only today’s total, the date and your tracking preference on this phone.</string>
+</resources>
