@@ -229,6 +229,7 @@
             android:text="@string/animate_digits" />
 
         <View
+            android:id="@+id/access_divider"
             style="@style/Rule"
             android:layout_marginTop="10dp" />
 

@@ -18,11 +18,11 @@ jobs:
           persist-credentials: false
       - name: Verify the locally signed package
         run: |
-          echo "353a71902d50569e3a9a87cc153b75c3301a4e1cb9f076f74cbe88e53dcd2ceb  release/Scroll-Timer.apk" | sha256sum -c -
-      - name: Publish Reels Timer 0.6.1
+          echo "6107f55414dde256156be363753342396b4527fb3ee761b8c344b7ebde016dae  release/Scroll-Timer.apk" | sha256sum -c -
+      - name: Publish Reels Timer 0.6.2
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.6.1 "release/Scroll-Timer.apk#Reels Timer.apk" \
-            --target "$GITHUB_SHA" --title "Reels Timer 0.6.1 for Android" \
+          gh release create v0.6.2 "release/Scroll-Timer.apk#Reels Timer.apk" \
+            --target "$GITHUB_SHA" --title "Reels Timer 0.6.2 for Android" \
             --notes-file release/notes.md --latest

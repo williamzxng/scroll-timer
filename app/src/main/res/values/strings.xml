@@ -7,7 +7,7 @@
     <string name="granted">On</string>
     <string name="needed">Set up</string>
     <string name="settings">Open accessibility settings</string>
-    <string name="explanation">Lets Reels Timer recognise Reels and show the timer.</string>
+    <string name="explanation">Uses Instagram controls and app switches to time Reels. Screen content is never saved or shared.</string>
     <string name="service_description">Recognises the Reels viewer so the timer can start and stop automatically. Only today’s total and your settings are saved on this device.</string>
     <string name="appearance">Appearance</string>
     <string name="reset">Reset</string>

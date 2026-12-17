@@ -1,11 +1,9 @@
-The **Balance** icon gives the timer ring a medium weight and adds subtle shading to the play button. It appears in the launcher and inside Reels Timer.
+**The centred timer can now stay visible while Instagram briefly rebuilds the Reels controls.** If a reading is incomplete, the timer makes one extra check after 220 ms. Confirmed exits and screen locks still stop tracking without that wait.
 
-On shorter displays the settings take up less vertical space. All four sliders and the animation switch fit above the navigation bar in both [Galaxy layout previews](https://github.com/williamzxng/scroll-timer/blob/v0.6.1/release/galaxy-layouts.png).
+**Accessibility → Set up** now appears under today’s total until access is on. The app requests no new permissions. If you already have Reels Timer, choose **Update** to keep today’s total and settings.
 
-Tap **Update** to keep today’s total and your preferences. On a first install, turn on **Tracking** and tap **Accessibility → Set up**. On Samsung, choose **Installed apps → Reels Timer**.
-
-All 36 unit tests and four Android tests passed. We checked the layout and timer placement on stock Android 16 at the Galaxy S25 and S25+ screen resolutions using a simulated viewer. Testing on a physical Samsung phone is still outstanding.
+All 41 unit tests and four Android tests passed. The timer stayed visible through six simulated interruptions and in 45 of 45 samples of a public Reel on an Android 16 emulator. The change still needs verification on a physical phone.
 
 **APK SHA-256**
 
-`353a71902d50569e3a9a87cc153b75c3301a4e1cb9f076f74cbe88e53dcd2ceb`
+`6107f55414dde256156be363753342396b4527fb3ee761b8c344b7ebde016dae`

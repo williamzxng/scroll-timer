@@ -41,6 +41,8 @@ class ReelsService : AccessibilityService() {
     private var tick: Job? = null
     private var inspection: Job? = null
     private var followUp: Job? = null
+    private var gapCheck: Job? = null
+    private val continuity = ViewerContinuity()
     private var resizeCheck: Job? = null
     private var dirty = false
     private var waiting = false
@@ -186,9 +188,24 @@ class ReelsService : AccessibilityService() {
                 val quick = checkTabFirst
                 checkTabFirst = false
                 refreshNextRead = false
-                val nodes = sample(refresh, quick)
-                val viewing = nodes != null && ReelsDetector.evaluate(nodes).viewing
-                setViewing(viewing && canTrack())
+                val verdict = sample(refresh, quick)?.let(ReelsDetector::evaluate)
+                if (!canTrack()) {
+                    pause()
+                    return@launch
+                }
+                // Use the start time of this read. A slow, older read cannot stand in
+                // for the confirmation requested after the controls have settled.
+                when (continuity.observe(verdict, tick != null, lastRead)) {
+                    ViewerContinuity.Action.RECHECK -> {
+                        gapCheck = scope.launch {
+                            delay(ViewerContinuity.GAP_MS)
+                            if (canTrack()) enqueueRead(fresh = true) else pause()
+                        }
+                    }
+                    ViewerContinuity.Action.WAIT -> Unit
+                    ViewerContinuity.Action.SHOW -> setViewing(true)
+                    ViewerContinuity.Action.HIDE -> setViewing(false)
+                }
             }
         }
     }
@@ -225,6 +242,9 @@ class ReelsService : AccessibilityService() {
     }
 
     private fun setViewing(viewing: Boolean) {
+        gapCheck?.cancel()
+        gapCheck = null
+        continuity.reset()
         if (viewing == (tick != null)) return
         app.setViewing(viewing)
         if (viewing) {

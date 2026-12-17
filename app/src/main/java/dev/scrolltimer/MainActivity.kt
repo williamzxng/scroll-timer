@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityManager
 import android.widget.Switch
@@ -97,9 +98,20 @@ class MainActivity : Activity() {
             .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
             .any { ComponentName.unflattenFromString(it.id) == service }
         val label = getString(if (enabled) R.string.granted else R.string.needed)
+        // Keep setup next to the total until the service is available. Once
+        // configured, the same row is still reachable below the style controls.
+        val row = findViewById<View>(R.id.settings)
+        val divider = findViewById<View>(R.id.access_divider)
+        divider.visibility = if (enabled) View.VISIBLE else View.GONE
+        val parent = row.parent as ViewGroup
+        val anchor = if (enabled) divider else findViewById<View>(R.id.total)
+        if (parent.indexOfChild(row) != parent.indexOfChild(anchor) + 1) {
+            parent.removeView(row)
+            parent.addView(row, parent.indexOfChild(anchor) + 1)
+        }
         findViewById<TextView>(R.id.status).text = label
         findViewById<View>(R.id.explanation).visibility = if (enabled) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.settings).contentDescription =
+        row.contentDescription =
             listOfNotNull(getString(R.string.settings), label, getString(R.string.explanation).takeUnless { enabled })
                 .joinToString(". ")
     }
