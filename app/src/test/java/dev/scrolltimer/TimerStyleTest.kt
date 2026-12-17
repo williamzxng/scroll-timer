@@ -36,25 +36,28 @@ class TimerStyleTest {
         assertEquals(TimerFont.OUTFIT, TimerFont.fromKey("serif"))
     }
 
-    @Test fun motionIsOptInAndSurvivesOtherStyleChanges() {
-        assertFalse(TimerStyle().animated)
-        val style = TimerStyle(animated = true)
-        assertTrue(style.copy(size = 12, font = TimerFont.BOLD, background = 0).bounded().animated)
+    @Test fun savedOverridesSurviveOtherStyleChanges() {
+        val style = TimerStyle(numbers = 25, animated = false, hideZeroHours = false)
+        val changed = style.copy(size = 12, font = TimerFont.SORA, background = 0).bounded()
+        assertFalse(changed.animated)
+        assertFalse(changed.hideZeroHours)
+        assertEquals(25, changed.numbers)
+        assertEquals("00:00:00", changed.overlayTime(0))
     }
 
-    @Test fun resetShowsHoursWithGentleShadowAndNoMotion() {
+    @Test fun resetRestoresBrighterAnimatedCompactTimer() {
         val style = TimerStyle()
         assertEquals(16, style.size)
         assertEquals(0, style.topOffsetDp)
-        assertEquals(25, style.numbers)
-        assertEquals(64, style.textAlpha)
+        assertEquals(35, style.numbers)
+        assertEquals(89, style.textAlpha)
         assertEquals(25, style.shadowStrength)
         assertEquals(32, style.shadowAlpha)
         assertEquals(0, style.backgroundAlpha)
-        assertFalse(style.hideZeroHours)
-        assertFalse(style.animated)
-        assertEquals("00:00:00", style.overlayTime(0))
-        assertEquals("00:59:59", style.overlayTime(3_599_999))
+        assertTrue(style.hideZeroHours)
+        assertTrue(style.animated)
+        assertEquals("00:00", style.overlayTime(0))
+        assertEquals("59:59", style.overlayTime(3_599_999))
         assertEquals("01:00:00", style.overlayTime(3_600_000))
     }
 
@@ -115,7 +118,7 @@ class TimerStyleTest {
     @Test fun backgroundAndNumbersCanBeChangedIndependently() {
         val clear = TimerStyle(background = 0)
         assertEquals(0, clear.backgroundAlpha)
-        assertEquals(64, clear.textAlpha)
+        assertEquals(89, clear.textAlpha)
         val opaque = clear.copy(numbers = 100, size = 24)
         assertEquals(255, opaque.textAlpha)
         assertEquals(0, opaque.backgroundAlpha)

@@ -1,6 +1,7 @@
 package dev.scrolltimer
 
 import android.app.Activity
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -44,6 +45,11 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
         for ((font, id) in fontChoices) {
             val option = activity.findViewById<RadioButton>(id)
             option.typeface = font.typeface(option.context)
+            if (font == TimerFont.SORA) {
+                option.fontFeatureSettings = "tnum"
+                option.textScaleX = font.widthScale
+                option.setTextSize(TypedValue.COMPLEX_UNIT_PX, option.textSize * font.sizeScale)
+            }
             option.setOnClickListener {
                 val style = displayed?.copy(font = font) ?: return@setOnClickListener
                 render(style)

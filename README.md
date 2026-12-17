@@ -4,19 +4,19 @@
 
 Reels Timer was formerly called Scroll Timer. The existing download link and APK filename stay the same. Tap **Update** on an existing installation to keep your settings and today’s total.
 
-A small timer for Instagram Reels. It shows today’s total just below the status bar. The display starts at `00:00:00`. You can hide hours until the first hour has elapsed. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
+A small timer for Instagram Reels. It shows today’s total just below the status bar. The display starts at `00:00` and adds hours at `01:00:00` by default. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
 
 [Light and dark logos](release/logo-themes.png) · [Balance icon](release/icon-options.png) · [S25 and S25+ layout previews](release/galaxy-layouts.png) · [Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
 
 ## Appearance
 
-- Tap a font sample to choose System, Condensed, Sora Medium, Outfit or Bold. The third option replaces Inter Light. The sunset preview shows the same time as **Reels today**, including when paused.
+- Tap a font sample to choose System, Condensed, Sora Medium, Outfit or Bold. Sora’s digits are scaled to match the other fonts in the picker, preview and overlay. The sunset preview shows the same time as **Reels today**, including when paused.
 - Use **Vertical position** to move the timer up or down. The default starts at the safe edge below the status bar or camera cutout. Slide right to add up to 128 dp of space. The preview shows the relative position.
 - Adjust the size (12–24 sp), number opacity (10–100%) and background opacity (0–100%). The pill scales with the digits.
 - Drag **Shadow strength** from 0% to 100% to adjust the drop shadow without changing the numbers or background. Zero turns it off. Starting in 0.7.3, 100% matches the old 50%. The preview updates as you drag.
-- **Hide zero hours** starts off. Turn it on to centre `MM:SS` in the timer and preview until the first hour. The main daily total always includes hours.
-- Turn on **Animate digits** to gently roll and fade only the numbers that change. It starts off and respects Android’s animation setting.
-- Changes save automatically. **Reset** restores the System font at 16 sp, 0 dp offset, 25% number opacity, 25% shadow strength, a transparent background and both appearance switches off. The digits have a soft shadow. Low opacity can be hard to see over bright video. Your total and tracking preference stay the same.
+- **Hide zero hours** starts on. The overlay and preview centre `MM:SS` until the first hour. Turn it off for `HH:MM:SS` all day. The main daily total always includes hours.
+- **Animate digits** starts on and respects Android’s animation setting. Only the digits that change roll and fade. Turn it off for instant updates.
+- Changes save automatically. **Reset** restores the System font at 16 sp, 0 dp offset, 35% number opacity, 25% shadow strength, a transparent background and both appearance switches on. The digits have a soft shadow. Low opacity can be hard to see over bright video. Your total and tracking preference stay the same.
 
 **Screen sizes.** Reels Timer uses the Balance icon in the launcher and app header. On shorter screens it reduces the spacing around controls without shrinking their touch targets. We checked [Galaxy S25 and S25+ resolutions](https://developer.samsung.com/galaxy-emulator-skin/galaxy-s.html) on stock Android 16 at 1080 × 2340 (480 dpi) and 1440 × 3120 (560 dpi). The densities are test settings. The layout previews use sample times and illustrated frames. On a physical Galaxy S25+ the compact timer was centred directly below the status bar in seven checks on the Reels tab. In a simulated viewer it expanded at one hour and returned to minutes and seconds at midnight without replacing its window.
 
@@ -33,7 +33,7 @@ A small timer for Instagram Reels. It shows today’s total just below the statu
 1. Open the download link on an Android 12 or newer phone. Tap **Scroll-Timer.apk** in Downloads, then **Install** or **Update**. Some phones [block downloaded APKs that request Accessibility](https://developers.google.com/android/play-protect/warning-dev-guidance). Keep Play Protect on.
 2. Open Reels Timer and turn on **Tracking**. If you see **Accessibility → Set up** under today’s total, tap it. Tracking needs this service before it can start. Once access is on, the row moves below Appearance.
 3. On a [Samsung Galaxy](https://www.samsung.com/us/support/answer/ANS10001906/), select **Installed apps → Reels Timer**. Read the system prompt and enable access if you trust the app.
-4. Open Instagram and watch the Reels tab for ten seconds. Look for the centred timer. By default, it shows hours, minutes and seconds. Return to Reels Timer and check that **Reels today** increased. A counter that keeps running with **Tracking** off comes from a different source.
+4. Open Instagram and watch the Reels tab for ten seconds. Look for the centred timer. By default, it shows minutes and seconds until the first hour. Return to Reels Timer and check that **Reels today** increased. A counter that keeps running with **Tracking** off comes from a different source.
 
 If installation or access is blocked, check [Samsung Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) or [Android restricted settings](https://support.google.com/android/answer/12623953?hl=en). Accessibility is a powerful permission. Only grant it to a build you trust. You can turn it off from the same settings screen.
 
@@ -55,7 +55,7 @@ Reels Timer has no internet permission. It stores only the local date, today’s
 | Lock during playback, wait 15 seconds and unlock | Locked time is excluded. Resume only if the viewer is active |
 | Turn off Tracking and revisit the viewer | No timer or new time |
 | Select a font, adjust the five sliders and restart the app | The preview and the next Reel use the saved settings |
-| Turn on Animate digits | Only changing digits roll during a Reel. The preview stays at today’s total while paused |
+| Leave Animate digits on | Only changing digits roll during a Reel. The preview stays at today’s total while paused |
 | Rotate a device while viewing a Reel | Timer stays centred between the safe edges and keeps its vertical gap where space allows |
 | Toggle Hide zero hours below one hour | The preview and next Reel switch between `MM:SS` and `HH:MM:SS` without shifting off centre |
 | Tap Reset in Appearance | Only the appearance returns to its defaults |

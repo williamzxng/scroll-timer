@@ -1,7 +1,12 @@
 package dev.scrolltimer
 
-enum class TimerFont(val key: String) {
-    SYSTEM("system"), CONDENSED("condensed"), SORA("sora"), OUTFIT("outfit"), BOLD("bold");
+enum class TimerFont(val key: String, val sizeScale: Float = 1f, val widthScale: Float = 1f) {
+    SYSTEM("system"),
+    CONDENSED("condensed"),
+    // At equal sp, Sora's tabular digits are about 4% taller and 14% wider.
+    SORA("sora", sizeScale = .96f, widthScale = .92f),
+    OUTFIT("outfit"),
+    BOLD("bold");
 
     companion object {
         fun fromKey(key: String?) = when (key) {
@@ -15,12 +20,12 @@ enum class TimerFont(val key: String) {
 /** Size is in sp. Number, background and shadow strengths are independent percentages. */
 data class TimerStyle(
     val size: Int = 16,
-    val numbers: Int = 25,
+    val numbers: Int = 35,
     val background: Int = 0,
     val font: TimerFont = TimerFont.SYSTEM,
-    val animated: Boolean = false,
+    val animated: Boolean = true,
     val topOffsetDp: Int = 0,
-    val hideZeroHours: Boolean = false,
+    val hideZeroHours: Boolean = true,
     val shadowStrength: Int = 25
 ) {
     val textAlpha get() = alpha(numbers)

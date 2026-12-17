@@ -10,6 +10,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimerPillTest {
+    @Test fun soraFitsTheOtherFontsAndSwitchingBackRestoresTheOriginalSize() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            val pill = TimerPill(instrumentation.targetContext)
+            for (size in TimerStyle.SIZES) {
+                for (time in listOf("08:58", "00:37:42")) {
+                    pill.label = time
+                    fun measure(font: TimerFont): Pair<Int, Int> {
+                        pill.applyStyle(TimerStyle(size = size, font = font))
+                        pill.measure(0, 0)
+                        return pill.measuredWidth to pill.measuredHeight
+                    }
+                    // Both typefaces are bundled, so this also works on devices
+                    // whose system fonts have different metrics.
+                    val outfit = measure(TimerFont.OUTFIT)
+                    val sora = measure(TimerFont.SORA)
+                    assertEquals(outfit.second, sora.second)
+                    assertEquals(outfit.first.toFloat(), sora.first.toFloat(), outfit.first * .04f)
+                    assertEquals(outfit, measure(TimerFont.OUTFIT))
+                }
+            }
+        }
+    }
+
     @Test fun soraSupportsTabularTimeAndStaysCentredAcrossTicks() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {

@@ -1,11 +1,9 @@
-**Softer shadows.** The new 100% matches the old 50%. The slider keeps its saved percentage on update. Zero still turns the shadow off.
+**Sora Medium** now fits the other four fonts more closely in the overlay, preview and font picker. The timer stays centred and keeps the same padding. [Compare all five fonts](https://github.com/williamzxng/scroll-timer/blob/v0.7.4/release/timer-fonts.png).
 
-**Font 3** is now Sora Medium. If you used Inter Light for the overlay, the same slot will use Sora. The other four fonts and the daily total are unchanged. [Compare all five fonts](https://github.com/williamzxng/scroll-timer/blob/v0.7.3/release/timer-fonts.png).
+**New installs and Reset** start with 35% number opacity, Hide zero hours on and Animate digits on. The timer shows `MM:SS` until the first hour. Size stays at 16 sp with a 0 dp gap, a transparent background and 25% shadow strength.
 
-**New installs and Reset** use 16 sp, a 0 dp gap below the status bar, 25% number opacity, 25% shadow strength and a transparent background. Hide zero hours and Animate digits both start off. Updating keeps your saved switch positions, slider values, tracking and daily total.
-
-All 46 unit tests and seven Android tests passed. We also checked new installs, Reset and updates on emulators and verified the timer position on a Galaxy S25+.
+Updating keeps your saved settings and daily total.
 
 **APK SHA-256**
 
-`ffd74949f442f1dd7c05463b02df5ac8705ca631238ed995e2f6b7783b5c5054`
+`e64eeef8c8317fefed0361b51dfffcd02154fc61fbff9d411db62c3b4dbc81ab`

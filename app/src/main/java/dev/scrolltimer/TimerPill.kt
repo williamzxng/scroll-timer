@@ -95,15 +95,17 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
                 TypedValue.COMPLEX_UNIT_SP, style.size.toFloat(), resources.displayMetrics
             )
             ink.typeface = style.font.typeface(context)
-            // Measure once per size or font, independent of the particular digits on screen.
-            ink.textSize = 100f
+            // Measure the adjusted digits against a 100 px reference. The pill's
+            // height and side padding still use the selected size for every face.
+            ink.textScaleX = style.font.widthScale
+            ink.textSize = 100f * style.font.sizeScale
             val widths = FloatArray(11)
             ink.getTextWidths("0123456789:", widths)
             val bounds = Rect()
             ink.getTextBounds("0123456789", 0, 10, bounds)
             geometry = PillGeometry(em, (0..9).maxOf { widths[it] } / 100f, widths[10] / 100f)
             baseline = -bounds.exactCenterY() * em / 100f
-            ink.textSize = em
+            ink.textSize = em * style.font.sizeScale
             requestLayout()
         }
         ink.setDigitOpacity(style, 1f)

@@ -133,6 +133,8 @@
             android:layout_marginHorizontal="-3dp"
             android:layout_marginTop="6dp"
             android:layout_marginBottom="@dimen/fonts_bottom"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:saveEnabled="false">
 
