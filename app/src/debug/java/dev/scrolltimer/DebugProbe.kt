@@ -30,7 +30,7 @@ class DebugProbe {
                 }
             }
         }
-        // DUMP is required of the sender (adb shell). Scroll Timer never requests it.
+        // DUMP is required of the sender (adb shell). Reels Timer never requests it.
         context.registerReceiver(
             receiver, IntentFilter("dev.scrolltimer.INSPECT"),
             android.Manifest.permission.DUMP, null,

@@ -1,13 +1,13 @@
-**Download Scroll-Timer.apk** below. Tap **Update** to keep today’s total and your existing preferences.
+**Reels Timer** is the new name for Scroll Timer. Tap **Update** on your existing installation. Your daily total, tracking preference and appearance settings carry over. The APK filename stays the same for existing download links.
 
-- The timer sits lower to clear the Reels header. Go to **Appearance → Vertical position** to move it up or down. The gap starts at 64 dp and adjusts from 0 to 128 dp.
-- The greyscale sunset preview shows your actual daily total. It stays still when tracking is paused.
-- The timer accounts for cutouts and system bars after rotation. Settings adapt to wide displays and large text.
+- The lighter icon combines a thin timer ring and a play symbol on white.
+- Returning to a Reel is faster. The detector measures the viewer within Instagram’s window while Android slides the app into view.
+- The same checks still exclude messages, feeds and small video previews.
 
-On first install, turn on **Tracking** and tap **Accessibility → Set up**. On Samsung, choose **Installed apps → Scroll Timer**. Accessibility lets the timer recognise Reels inside Instagram and appear over the viewer. Scroll Timer has no internet permission.
+On first install, enable **Tracking** and tap **Accessibility → Set up**. On Samsung, select **Installed apps → Reels Timer**. The service recognises Reels on your device. The app has no internet permission.
 
-All 36 automated tests passed. The signed APK ran with Instagram on an Android 16 emulator. A simulated viewer was used for phone, foldable and tablet layout checks. Physical devices and other Reels entry points still need testing.
+All 36 unit tests and four Android tests passed. The timer appeared on 12 of 12 returns to a real public Reel on an Android 16 emulator. Physical device testing is still outstanding.
 
 **APK SHA-256**
 
-`76dc883e087ce754d02b87b0ef921473025ca9fcbd6262e524ea0acedac85aa1`
+`3c1e2a7e7403a120db68b1b1c6522f05e99d02b82e2aca94c752c968be2fd5fd`

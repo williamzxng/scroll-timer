@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Scroll Timer"
+rootProject.name = "Reels Timer"
 include(":app")

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Scroll Timer's Mac helper. Targets one USB phone, never a running emulator.
+# Reels Timer's Mac helper. Targets one USB phone, never a running emulator.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
@@ -60,7 +60,7 @@ case "${1:-help}" in
         ./gradlew :app:assembleDebug
         phone install -r "$apk"
         phone shell am start -n dev.scrolltimer/.MainActivity
-        echo "Turn on Tracking and tap Accessibility to enable Scroll Timer."
+        echo "Turn on Tracking and tap Accessibility to enable Reels Timer."
         ;;
     inspect)
         check_phone

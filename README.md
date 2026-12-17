@@ -1,10 +1,12 @@
-# Scroll Timer
+# Reels Timer
 
-**[Download Scroll Timer for Android](https://github.com/williamzxng/scroll-timer/releases/latest/download/Scroll-Timer.apk)** · [Release notes](https://github.com/williamzxng/scroll-timer/releases/latest)
+**[Download Reels Timer for Android](https://github.com/williamzxng/scroll-timer/releases/latest/download/Scroll-Timer.apk)** · [Release notes](https://github.com/williamzxng/scroll-timer/releases/latest)
+
+Reels Timer was formerly called Scroll Timer. The existing download link and APK filename stay the same. Tap **Update** on an existing installation to keep your settings and today’s total.
 
 A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` near the top of the screen. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
 
-[Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
+[App icon](release/icon-options.png) · [Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
 
 ## Appearance
 
@@ -14,24 +16,24 @@ A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` 
 - Turn on **Animate digits** to gently roll and fade only the numbers that change. It starts off and respects Android’s animation setting.
 - Changes save automatically. **Reset** restores System, 16 sp, 64 dp from the safe top edge, 85% numbers, 55% background and no animation. Your total and tracking preference stay the same.
 
-**Testing so far.** On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab and on a public Reel link, stayed visible through swipes, paused on switching apps and resumed on return. The animation, rotation and midnight tests used a simulated viewer. [See the screen sizes and performance measurements](release/testing-0.5.0.md). Physical phones and Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
+**Testing so far.** [Version 0.6.0 return times](release/testing-0.6.0.md) cover app switching and a font change. On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab and on a public Reel link, stayed visible through swipes, paused on switching apps and resumed on return. The animation, rotation and midnight tests used a simulated viewer. [See the screen sizes and performance measurements](release/testing-0.5.0.md). Physical phones and Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
 
 ## Install on your phone
 
 [![Scan to download the APK](release/download.png)](https://github.com/williamzxng/scroll-timer/releases/latest/download/Scroll-Timer.apk)
 
 1. Open the download link on an Android 12 or newer phone. Tap **Scroll-Timer.apk** in Downloads, then **Install**. No computer or USB debugging is required.
-2. Open Scroll Timer. Turn on **Tracking** and tap **Accessibility → Set up**. If it says **On**, you’re ready.
-3. On a [Samsung Galaxy](https://www.samsung.com/us/support/answer/ANS10001906/), select **Installed apps → Scroll Timer**. Read the system prompt and enable access if you trust the app.
+2. Open Reels Timer. Turn on **Tracking** and tap **Accessibility → Set up**. If it says **On**, you’re ready.
+3. On a [Samsung Galaxy](https://www.samsung.com/us/support/answer/ANS10001906/), select **Installed apps → Reels Timer**. Read the system prompt and enable access if you trust the app.
 4. Open Instagram and try the Reels tab. Swipe a few times, leave for the home feed, then return. The timer should resume from the same total.
 
 If installation or access is blocked, check [Samsung Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) or [Android restricted settings](https://support.google.com/android/answer/12623953?hl=en). Accessibility is a powerful permission. Only grant it to a build you trust. You can turn it off from the same settings screen.
 
 ## Why Accessibility is needed
 
-Reels and Messages both run inside Instagram. Knowing which app is open cannot tell them apart. Android’s [accessibility service](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) lets Scroll Timer check visible controls for the Reels viewer and draw a timer that taps pass through. Without this access, you can still change the settings and try the preview. Automatic timing and the floating timer stop.
+Reels and Messages both run inside Instagram. Knowing which app is open cannot tell them apart. Android’s [accessibility service](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) lets Reels Timer check visible controls for the Reels viewer and draw a timer that taps pass through. Without this access, you can still change the settings and try the preview. Automatic timing and the floating timer stop.
 
-Scroll Timer has no internet permission. It stores only the local date, today’s total, the tracking switch and your appearance settings on your phone. It never saves captions, messages, usernames or screen images. The release APK has no diagnostic receiver.
+Reels Timer has no internet permission. It stores only the local date, today’s total, the tracking switch and your appearance settings on your phone. It never saves captions, messages, usernames or screen images. The release APK has no diagnostic receiver.
 
 ## Test the timer
 
@@ -48,7 +50,7 @@ Scroll Timer has no internet permission. It stores only the local date, today’
 | Turn on Animate digits | Only changing digits roll during a Reel. The preview stays at today’s total while paused |
 | Rotate a device while viewing a Reel | Timer stays centred between the safe edges and keeps its vertical gap where space allows |
 | Tap Reset in Appearance | Only the appearance returns to its defaults |
-| Pause, reopen Scroll Timer and reboot the phone on the same day | Saved total persists. Check both switches again |
+| Pause, reopen Reels Timer and reboot the phone on the same day | Saved total persists. Check both switches again |
 | Continue across local midnight | Total starts from zero for the new day |
 
 ## Optional developer diagnostics
@@ -75,6 +77,8 @@ Open this folder in Android Studio. Let Gradle sync. For a fresh Mac, install An
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
+To run the four Android tests on a dedicated emulator, use `./gradlew :app:connectedDebugAndroidTest`. They pass synthetic accessibility nodes to the detector without opening Instagram or requiring a login.
+
 The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. The app targets Android 16 and supports Android 12 or later. Debug and release APKs use different signing keys. Uninstalling to switch between them clears the saved total.
 
 For a personal release build on macOS, run `./scripts/create-signing-key` once and keep both files in `~/.android/scroll-timer-release` private and backed up. Run `./scripts/package-release` for each build. It runs tests and lint, signs the APK and verifies the signature. Android requires the same signing key for future updates.
@@ -82,7 +86,7 @@ For a personal release build on macOS, run `./scripts/create-signing-key` once a
 ## How the code fits together
 
 - [ReelsService](app/src/main/java/dev/scrolltimer/ReelsService.kt) listens for Instagram accessibility events. During a viewing session it also watches for app switches. Outside Instagram it checks only the active package before discarding the window. Device lock, screen off, service removal and disabling tracking stop the session.
-- [WindowReader](app/src/main/java/dev/scrolltimer/WindowReader.kt) makes a bounded pass after events, with a short follow-up for transitions. It ignores password nodes. It never reads node text. It compares some clickable or selected control descriptions against fixed, short English labels without copying the labels into the snapshot. No raw events or nodes are saved.
+- [WindowReader](app/src/main/java/dev/scrolltimer/WindowReader.kt) makes a bounded pass after events, with a short follow-up for transitions. It measures controls relative to Instagram’s window during app switches so the sliding animation does not make a full-width Reel look like a partial preview. It ignores password nodes. It never reads node text. It compares some clickable or selected control descriptions against fixed, short English labels without copying the labels into the snapshot. No raw events or nodes are saved.
 - [ReelsDetector](app/src/main/java/dev/scrolltimer/ReelsDetector.kt) uses visible layout size, viewer-specific IDs and combinations of controls. On navigation, a selected Reels tab together with a large scrollable viewer can start the timer immediately. A full layout check follows. A tap or selection on a recognised non-Reels tab cancels the previous check and hides the pill. An active Messages tab or a recognised inbox or chat layout overrides stale viewer controls during transitions. A selected tab alone is insufficient. Unknown screens default to paused.
 - [DailyTimer](app/src/main/java/dev/scrolltimer/DailyTimer.kt) measures intervals with Android’s monotonic clock. Local time determines the day boundary. While idle, the next read discards an old date without waking the phone at midnight. The display tick never scans the screen.
 - [ScrollTimerApp](app/src/main/java/dev/scrolltimer/ScrollTimerApp.kt) saves appearance settings when changed, plus the switch, local day and elapsed milliseconds in DataStore outside backups. It saves on pause, day change, switch changes and about every five active seconds. A sudden crash or power loss can lose time since the last completed write. Restarts never count downtime. No history is kept.

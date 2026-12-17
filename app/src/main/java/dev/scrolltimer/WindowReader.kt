@@ -1,6 +1,7 @@
 package dev.scrolltimer
 
 import android.graphics.Rect
+import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 import kotlin.math.roundToInt
 import kotlinx.coroutines.currentCoroutineContext
@@ -12,9 +13,22 @@ object WindowReader {
     private const val MAX_DEPTH = 32
 
     suspend fun read(
-        root: AccessibilityNodeInfo, screen: Rect, checkTabFirst: Boolean, diagnostic: Boolean
+        root: AccessibilityNodeInfo, display: Rect, checkTabFirst: Boolean, diagnostic: Boolean
     ): List<UiNode> {
         val context = currentCoroutineContext()
+        // During app switches the entire Instagram window can be translated off
+        // the display. Clipping screen coordinates then shrinks a full-size Reel.
+        // Keep the display dimensions so small previews still fail the size test.
+        val local = Rect(0, 0, display.width(), display.height())
+        // Android 12–13 and some virtual controls expose only screen coordinates.
+        val bounds = Rect()
+        root.getBoundsInScreen(bounds)
+        val translated = Rect(display).apply {
+            offsetTo(
+                if (bounds.width() == width()) bounds.left else left,
+                if (bounds.height() == height()) bounds.top else top
+            )
+        }
         val nodes = ArrayList<UiNode>()
         var visited = 0
         var excluded = false
@@ -24,10 +38,14 @@ object WindowReader {
                 if (!INSTAGRAM.contentEquals(node.packageName) || node.isPassword) return
                 var index = parent
                 val rect = Rect()
-                node.getBoundsInScreen(rect)
-                if (node.isVisibleToUser && rect.intersect(screen)) {
-                    fun x(value: Int) = ((value - screen.left) * 100f / screen.width()).roundToInt()
-                    fun y(value: Int) = ((value - screen.top) * 100f / screen.height()).roundToInt()
+                if (Build.VERSION.SDK_INT >= 34) node.getBoundsInWindow(rect)
+                val frame = if (!rect.isEmpty) local else {
+                    node.getBoundsInScreen(rect)
+                    translated
+                }
+                if (node.isVisibleToUser && rect.intersect(frame)) {
+                    fun x(value: Int) = ((value - frame.left) * 100f / frame.width()).roundToInt()
+                    fun y(value: Int) = ((value - frame.top) * 100f / frame.height()).roundToInt()
                     val kind = when (node.className) {
                         "android.widget.Button", "android.widget.ImageButton" -> Kind.BUTTON
                         "android.widget.ImageView" -> Kind.IMAGE
