@@ -49,6 +49,7 @@ class ScrollTimerApp : Application() {
         val numbers = intPreferencesKey("number_opacity")
         val background = intPreferencesKey("background_opacity")
         val font = stringPreferencesKey("timer_font")
+        val animated = booleanPreferencesKey("animated_digits")
         val store = PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
             produceFile = { File(noBackupFilesDir, "today.preferences_pb") }
@@ -66,7 +67,8 @@ class ScrollTimerApp : Application() {
                 prefs[size] ?: defaults.size,
                 prefs[numbers] ?: defaults.numbers,
                 prefs[background] ?: defaults.background,
-                TimerFont.fromKey(prefs[font])
+                TimerFont.fromKey(prefs[font]),
+                prefs[animated] ?: defaults.animated
             ).bounded()
             val initial = TimerState(prefs[tracking] ?: false, timer.update(now), false, style)
             mutableState.value = initial
@@ -84,6 +86,7 @@ class ScrollTimerApp : Application() {
                             it[numbers] = latest.style.numbers
                             it[background] = latest.style.background
                             it[font] = latest.style.font.key
+                            it[animated] = latest.style.animated
                         }
                         break
                     } catch (_: IOException) {

@@ -23,7 +23,7 @@ inspect_window() {
     local response
     response="$(phone shell am broadcast --user current -a dev.scrolltimer.INSPECT -p dev.scrolltimer)"
     if [[ "$response" != *"SCROLL_TIMER verdict="* ]]; then
-        echo "No snapshot. Check the debug app, Track Reels and accessibility access. Open Instagram and try again." >&2
+        echo "No snapshot. Check the debug app, Tracking and accessibility access. Open Instagram and try again." >&2
         return 1
     fi
     # Keep only the fixed schema emitted by DebugProbe. Skip all adb framing.
@@ -60,7 +60,7 @@ case "${1:-help}" in
         ./gradlew :app:assembleDebug
         phone install -r "$apk"
         phone shell am start -n dev.scrolltimer/.MainActivity
-        echo "Turn on Track Reels and use Open accessibility settings to enable Scroll Timer."
+        echo "Turn on Tracking and tap Accessibility to enable Scroll Timer."
         ;;
     inspect)
         check_phone

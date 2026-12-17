@@ -4,26 +4,33 @@
 
 A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` just below the status bar. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
 
-In **Timer style**, tap a font sample to switch between System, Condensed, Mono, Serif and Bold. [Compare the five fonts](release/timer-fonts.png) at three sizes. Fonts use Android’s built-in families and may look a little different across phones.
+[Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
 
-The size slider (12–24 sp) scales the digits and the space around them together. Adjust number opacity (10–100%) and background opacity (0–100%) separately. The preview uses sample digits. Changes save automatically. **Reset** restores System, 16 sp, 85% numbers and 55% background while keeping today’s total and tracking preference.
+## Appearance
 
-**Testing so far.** On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab, stayed visible through swipes, paused on switching apps and resumed on return. The midnight test used a simulated viewer. Physical phones and Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
+- Tap a font sample to choose System, Condensed, Inter Light, Outfit or Bold. The preview uses sample time and never changes your daily total.
+- Adjust the size (12–24 sp), number opacity (10–100%) and background opacity (0–100%). The pill scales with the digits.
+- Turn on **Animate digits** to gently roll and fade only the numbers that change. It starts off and respects Android’s animation setting.
+- Changes save automatically. **Reset** restores System, 16 sp, 85% numbers, 55% background and no animation. Your total and tracking preference stay the same.
+
+**Testing so far.** On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab and on a public Reel link, stayed visible through swipes, paused on switching apps and resumed on return. The animation and midnight tests used a simulated viewer. Physical phones and Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
 
 ## Install on your phone
 
 [![Scan to download the APK](release/download.png)](https://github.com/williamzxng/scroll-timer/releases/latest/download/Scroll-Timer.apk)
 
 1. Open the download link on an Android 12 or newer phone. Tap **Scroll-Timer.apk** in Downloads, then **Install**. No computer or USB debugging is required.
-2. Open Scroll Timer. Turn on **Track Reels** and tap **Accessibility → Set up**. If it says **Enabled**, you’re ready.
+2. Open Scroll Timer. Turn on **Tracking** and tap **Accessibility → Set up**. If it says **On**, you’re ready.
 3. On a [Samsung Galaxy](https://www.samsung.com/us/support/answer/ANS10001906/), select **Installed apps → Scroll Timer**. Read the system prompt and enable access if you trust the app.
 4. Open Instagram and try the Reels tab. Swipe a few times, leave for the home feed, then return. The timer should resume from the same total.
 
 If installation or access is blocked, check [Samsung Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) or [Android restricted settings](https://support.google.com/android/answer/12623953?hl=en). Accessibility is a powerful permission. Only grant it to a build you trust. You can turn it off from the same settings screen.
 
-## Privacy
+## Why Accessibility is needed
 
-The app has no internet permission. Accessibility lets it recognise the viewer from Instagram’s controls and detect when you switch apps. It stores only the local date, today’s total, the tracking switch and your appearance settings on your phone. It never saves captions, messages, usernames or screen images. The release APK has no diagnostic receiver.
+Reels and Messages both run inside Instagram. Knowing which app is open cannot tell them apart. Android’s [accessibility service](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) lets Scroll Timer check visible controls for the Reels viewer and draw a timer that taps pass through. Without this access, you can still change the settings and try the preview. Automatic timing and the floating timer stop.
+
+Scroll Timer has no internet permission. It stores only the local date, today’s total, the tracking switch and your appearance settings on your phone. It never saves captions, messages, usernames or screen images. The release APK has no diagnostic receiver.
 
 ## Test the timer
 
@@ -35,9 +42,10 @@ The app has no internet permission. Accessibility lets it recognise the viewer f
 | Return to a grid or chat, press Home or switch apps | Pill disappears and the total stops |
 | Spend 10 seconds in Reels, 15 outside, then another 10 in Reels | Total increases by about 20 seconds |
 | Lock during playback, wait 15 seconds and unlock | Locked time is excluded. Resume only if the viewer is active |
-| Turn off Track Reels and revisit the viewer | No timer or new time |
+| Turn off Tracking and revisit the viewer | No timer or new time |
 | Select a font, adjust the three sliders and restart the app | The preview and the next Reel use the saved settings |
-| Tap Reset in Timer style | Only the appearance returns to its defaults |
+| Turn on Animate digits | The preview advances without adding to today’s total. Only changed digits roll when Android animations are enabled |
+| Tap Reset in Appearance | Only the appearance returns to its defaults |
 | Pause, reopen Scroll Timer and reboot the phone on the same day | Saved total persists. Check both switches again |
 | Continue across local midnight | Total starts from zero for the new day |
 
@@ -76,4 +84,8 @@ For a personal release build on macOS, run `./scripts/create-signing-key` once a
 - [ReelsDetector](app/src/main/java/dev/scrolltimer/ReelsDetector.kt) uses visible layout size, viewer-specific IDs and combinations of controls. On navigation, a selected Reels tab together with a large scrollable viewer can start the timer immediately. A full layout check follows. A tap or selection on a recognised non-Reels tab cancels the previous check and hides the pill. An active Messages tab or a recognised inbox or chat layout overrides stale viewer controls during transitions. A selected tab alone is insufficient. Unknown screens default to paused.
 - [DailyTimer](app/src/main/java/dev/scrolltimer/DailyTimer.kt) measures intervals with Android’s monotonic clock. Local time determines the day boundary. While idle, the next read discards an old date without waking the phone at midnight. The display tick never scans the screen.
 - [ScrollTimerApp](app/src/main/java/dev/scrolltimer/ScrollTimerApp.kt) saves appearance settings when changed, plus the switch, local day and elapsed milliseconds in DataStore outside backups. It saves on pause, day change, switch changes and about every five active seconds. A sudden crash or power loss can lose time since the last completed write. Restarts never count downtime. No history is kept.
-- [TimerOverlay](app/src/main/java/dev/scrolltimer/TimerOverlay.kt) uses a non-touchable, non-focusable accessibility window. [MainActivity](app/src/main/java/dev/scrolltimer/MainActivity.kt) displays today’s total and both controls.
+- [TimerOverlay](app/src/main/java/dev/scrolltimer/TimerOverlay.kt) uses a non-touchable, non-focusable accessibility window. [MainActivity](app/src/main/java/dev/scrolltimer/MainActivity.kt) displays today’s total and settings. The preview and overlay use the same [TimerPill](app/src/main/java/dev/scrolltimer/TimerPill.kt) to draw text and animate changed digits.
+
+## Fonts
+
+The APK bundles small, static subsets of [Inter](https://github.com/google/fonts/tree/main/ofl/inter) and [Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) under the [SIL Open Font License](app/src/main/assets/licenses). They work offline. System, Condensed and Bold use Android fonts and may vary by device.

@@ -1,10 +1,9 @@
 <resources>
-    <color name="surface">#0E1514</color>
-    <color name="panel">#1A2523</color>
-    <color name="ink">#F4F8F7</color>
-    <color name="secondary">#A9BDB7</color>
-    <color name="divider">#31413D</color>
-    <color name="accent">#71DABE</color>
-    <color name="track">#3A504A</color>
-    <color name="switch_off">#657773</color>
+    <color name="surface">#090909</color>
+    <color name="well">#202020</color>
+    <color name="ink">#FAFAFA</color>
+    <color name="secondary">#ABABAB</color>
+    <color name="divider">#2A2A2A</color>
+    <color name="track">#373737</color>
+    <color name="switch_off">#505050</color>
 </resources>

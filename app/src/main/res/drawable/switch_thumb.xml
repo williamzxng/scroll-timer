@@ -1,12 +1,12 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:width="26dp" android:height="26dp">
+    <item android:width="24dp" android:height="24dp">
         <shape android:shape="oval">
             <solid android:color="@android:color/transparent" />
         </shape>
     </item>
-    <item android:width="20dp" android:height="20dp" android:gravity="center">
+    <item android:width="18dp" android:height="18dp" android:gravity="center">
         <shape android:shape="oval">
-            <solid android:color="@color/panel" />
+            <solid android:color="@color/surface" />
         </shape>
     </item>
 </layer-list>

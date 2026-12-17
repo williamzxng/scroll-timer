@@ -83,6 +83,12 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         updateAccess()
+        controls.setResumed(true)
+    }
+
+    override fun onPause() {
+        controls.setResumed(false)
+        super.onPause()
     }
 
     private fun updateAccess() {

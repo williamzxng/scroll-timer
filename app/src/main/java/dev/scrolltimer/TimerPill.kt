@@ -1,5 +1,6 @@
 package dev.scrolltimer
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,9 +9,18 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.View
+import android.view.animation.PathInterpolator
 import kotlin.math.roundToInt
 
-/** Preview and overlay draw the same fixed eight slots. No layout passes on timer ticks. */
+internal fun TimerFont.typeface(context: Context): Typeface = when (this) {
+    TimerFont.SYSTEM -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    TimerFont.CONDENSED -> Typeface.create("sans-serif-condensed-medium", Typeface.NORMAL)
+    TimerFont.INTER -> context.resources.getFont(R.font.inter_light)
+    TimerFont.OUTFIT -> context.resources.getFont(R.font.outfit_medium)
+    TimerFont.BOLD -> Typeface.create("sans-serif-black", Typeface.NORMAL)
+}
+
+/** Preview and overlay share the same eight fixed slots. Only changed digits move. */
 class TimerPill(context: Context, initial: TimerStyle) : View(context) {
     constructor(context: Context) : this(context, TimerStyle())
 
@@ -22,10 +32,14 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
     private var current: TimerStyle? = null
     private lateinit var geometry: PillGeometry
     private var baseline = 0f
+    private var previous = ""
+    private var changing = 0
+    private var fraction = 1f
+    private var animator: ValueAnimator? = null
 
     var label = "00:00:00"
         set(value) {
-            if (field == value) return
+            finishRoll()
             field = value
             invalidate()
         }
@@ -35,15 +49,50 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
         applyStyle(initial)
     }
 
+    fun showTime(value: String) {
+        if (value == label) return
+        val old = label
+        label = value
+        if (current?.animated != true || !isShown || !ValueAnimator.areAnimatorsEnabled()) return
+        changing = rollingDigits(old, value)
+        if (changing == 0) return
+        previous = old
+        fraction = 0f
+        if (animator == null) {
+            animator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 240L
+                interpolator = PathInterpolator(.42f, 0f, .34f, 1f)
+                addUpdateListener {
+                    fraction = it.animatedFraction
+                    if (fraction >= 1f) changing = 0
+                    invalidate()
+                }
+            }
+        }
+        animator?.start()
+    }
+
+    private fun finishRoll() {
+        animator?.cancel()
+        changing = 0
+        fraction = 1f
+    }
+
+    override fun onDetachedFromWindow() {
+        finishRoll()
+        super.onDetachedFromWindow()
+    }
+
     fun applyStyle(style: TimerStyle) {
         val old = current
         if (old == style) return
+        if (!style.animated) finishRoll()
         if (old?.size != style.size || old.font != style.font) {
             val em = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_SP, style.size.toFloat(), resources.displayMetrics
             )
-            ink.typeface = Typeface.create(style.font.family, Typeface.NORMAL)
-            // Measure at one reference size so rounding cannot change the proportions.
+            ink.typeface = style.font.typeface(context)
+            // Measure once per size or font, independent of the particular digits on screen.
             ink.textSize = 100f
             val widths = FloatArray(11)
             ink.getTextWidths("0123456789:", widths)
@@ -54,8 +103,7 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
             ink.textSize = em
             requestLayout()
         }
-        val shadow = 150 * minOf(style.numbers, 85) / 85
-        ink.setShadowLayer(ink.textSize / 16f, 0f, 0f, Color.argb(shadow, 0, 0, 0))
+        // Paint directly at native resolution, without a rasterised shadow around each digit.
         ink.color = Color.argb(style.textAlpha, 255, 255, 255)
         fill.color = Color.argb(style.backgroundAlpha, 48, 48, 48)
         current = style
@@ -71,16 +119,32 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         val g = geometry
-        val scale = minOf(1f, width / g.width, height / g.height)
         canvas.save()
         canvas.translate(width / 2f, height / 2f)
-        canvas.scale(scale, scale)
+        if (width < g.width.roundToInt() || height < g.height.roundToInt()) {
+            val scale = minOf(width / g.width, height / g.height)
+            canvas.scale(scale, scale)
+        }
         val half = g.height / 2f
         canvas.drawRoundRect(-g.width / 2f, -half, g.width / 2f, half, half, half, fill)
+        val alpha = ink.alpha
+        val travel = ink.textSize * .94f
         var x = -g.width / 2f + g.side
         for (i in label.indices) {
             val advance = if (label[i] == ':') g.separator else g.digit
-            canvas.drawText(label, i, i + 1, x + advance / 2f, baseline, ink)
+            val center = x + advance / 2f
+            if (changing and (1 shl i) == 0) {
+                canvas.drawText(label, i, i + 1, center, baseline, ink)
+            } else {
+                canvas.save()
+                canvas.clipRect(-g.width / 2f, -travel * .55f, g.width / 2f, travel * .55f)
+                ink.alpha = (alpha * (1 - fraction)).roundToInt()
+                canvas.drawText(previous, i, i + 1, center, baseline - travel * fraction, ink)
+                ink.alpha = (alpha * fraction).roundToInt()
+                canvas.drawText(label, i, i + 1, center, baseline + travel * (1 - fraction), ink)
+                ink.alpha = alpha
+                canvas.restore()
+            }
             x += advance
         }
         canvas.restore()

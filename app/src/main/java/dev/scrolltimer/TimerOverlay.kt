@@ -31,7 +31,7 @@ class TimerOverlay(private val service: AccessibilityService) {
         val time = formatTime(millis)
         pill?.let {
             it.applyStyle(style)
-            it.label = time
+            it.showTime(time)
             return
         }
         val view = TimerPill(service, style).apply { label = time }

@@ -29,7 +29,18 @@ class TimerStyleTest {
         assertEquals(TimerFont.SYSTEM, TimerFont.fromKey("unknown"))
     }
 
-    @Test fun upgradeAndResetKeepOriginalRendering() {
+    @Test fun oldFontSelectionsUpgradeInPlace() {
+        assertEquals(TimerFont.INTER, TimerFont.fromKey("mono"))
+        assertEquals(TimerFont.OUTFIT, TimerFont.fromKey("serif"))
+    }
+
+    @Test fun motionIsOptInAndSurvivesOtherStyleChanges() {
+        assertFalse(TimerStyle().animated)
+        val style = TimerStyle(animated = true)
+        assertTrue(style.copy(size = 12, font = TimerFont.BOLD, background = 0).bounded().animated)
+    }
+
+    @Test fun resetRestoresOriginalSizeAndOpacity() {
         val style = TimerStyle()
         assertEquals(16, style.size)
         assertEquals(217, style.textAlpha)
