@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,7 +41,9 @@ class ReelsService : AccessibilityService() {
     private var inspection: Job? = null
     private var followUp: Job? = null
     private var dirty = false
+    private var waiting = false
     private var refreshNextRead = false
+    private var checkTabFirst = false
     private var lastRead = 0L
 
     private val systemEvents = object : BroadcastReceiver() {
@@ -112,55 +115,95 @@ class ReelsService : AccessibilityService() {
             }
             return
         }
+        if (tick != null && type == AccessibilityEvent.TYPE_VIEW_CLICKED) {
+            // A confirmed tap on a different bottom tab is an exit even while
+            // Instagram is still animating the old viewer out of the window.
+            val source = event.source
+            val leaving = try {
+                ReelsDetector.isExitTab(safeResourceId(source?.viewIdResourceName))
+            } finally {
+                @Suppress("DEPRECATION")
+                source?.recycle()
+            }
+            if (leaving) {
+                pause()
+                lastRead = SystemClock.elapsedRealtime()
+                scheduleConfirmation()
+                return
+            }
+        }
         requestCheck(recheck = type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
             type == AccessibilityEvent.TYPE_VIEW_CLICKED || type == AccessibilityEvent.TYPE_VIEW_SELECTED)
     }
 
-    // Coalesce bursts without indefinitely postponing a check during continuous events.
-    // One delayed retry covers transitions whose first event precedes the new hierarchy.
+    private fun scheduleConfirmation() {
+        followUp?.cancel()
+        followUp = scope.launch {
+            delay(100)
+            if (canTrack()) enqueueRead(fresh = true) else pause()
+        }
+    }
+
+    // Navigation can interrupt a pending scroll delay. A single fresh retry handles
+    // clicks delivered before Instagram has replaced the old layout.
     private fun requestCheck(recheck: Boolean = false) {
         if (!canTrack()) {
             pause()
             return
         }
         if (recheck) {
-            followUp?.cancel()
-            followUp = scope.launch {
-                delay(420)
-                // A click can replace a viewer without invalidating its cached parent.
-                // Refresh only on this settling check, never on a timer tick.
-                refreshNextRead = true
-                requestCheck()
-            }
+            checkTabFirst = tick == null
+            scheduleConfirmation()
         }
+        enqueueRead(fresh = recheck)
+    }
+
+    private fun enqueueRead(fresh: Boolean) {
         dirty = true
+        refreshNextRead = refreshNextRead || fresh
+        // Keep a running hierarchy walk serial. Only preempt a sleeping task.
+        if (fresh && waiting) inspection?.cancel()
         if (inspection?.isActive == true) return
         inspection = scope.launch {
             while (dirty) {
-                delay((lastRead + 250 - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+                waiting = true
+                val gap = if (refreshNextRead) 16L else 200L
+                // Give the click that often follows a content event one frame to preempt it.
+                val minimum = if (refreshNextRead) 0L else 12L
+                delay((lastRead + gap - SystemClock.elapsedRealtime()).coerceAtLeast(minimum))
+                waiting = false
                 dirty = false
                 lastRead = SystemClock.elapsedRealtime()
                 val refresh = refreshNextRead
+                val quick = checkTabFirst
+                checkTabFirst = false
                 refreshNextRead = false
-                val nodes = sample(refresh)
+                val nodes = sample(refresh, quick)
                 val viewing = nodes != null && ReelsDetector.evaluate(nodes).viewing
                 setViewing(viewing && canTrack())
             }
         }
     }
 
-    private suspend fun sample(refresh: Boolean): List<UiNode>? {
+    private suspend fun sample(refresh: Boolean, quick: Boolean = false): List<UiNode>? {
         val screen = getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
         return withContext(reader) {
             try {
                 if (refresh && Build.VERSION.SDK_INT >= 33) clearCache()
-                val root = rootInActiveWindow ?: return@withContext null
+                // Request a batch up front instead of waiting on a binder call for each child.
+                val root = if (quick && Build.VERSION.SDK_INT >= 33) {
+                    getRootInActiveWindow(0)
+                } else if (Build.VERSION.SDK_INT >= 33) {
+                    getRootInActiveWindow(AccessibilityNodeInfo.FLAG_PREFETCH_DESCENDANTS_HYBRID or
+                        AccessibilityNodeInfo.FLAG_PREFETCH_UNINTERRUPTIBLE)
+                } else rootInActiveWindow
+                if (root == null) return@withContext null
                 if (!INSTAGRAM.contentEquals(root.packageName)) {
                     @Suppress("DEPRECATION")
                     root.recycle()
                     return@withContext null
                 }
-                WindowReader.read(root, screen)
+                WindowReader.read(root, screen, quick)
             } catch (_: IllegalStateException) {
                 null // Window disappeared mid-traversal.
             } catch (_: SecurityException) {
@@ -191,7 +234,8 @@ class ReelsService : AccessibilityService() {
                     break
                 }
                 val wait = app.update()
-                overlay.show(checkNotNull(app.state.value).total.millis)
+                val state = checkNotNull(app.state.value)
+                overlay.show(state.total.millis, state.style)
                 delay(wait)
             }
         }
@@ -199,6 +243,8 @@ class ReelsService : AccessibilityService() {
 
     private fun pause() {
         dirty = false
+        waiting = false
+        checkTabFirst = false
         refreshNextRead = false
         inspection?.cancel()
         followUp?.cancel()

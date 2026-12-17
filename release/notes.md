@@ -1,13 +1,15 @@
-**Download Scroll-Timer.apk** below on your Android phone. Open the file, tap Install and turn on Track Reels. On a Samsung phone, open Accessibility settings → Installed apps → Scroll Timer and enable access. You can leave USB debugging off.
+**Download Scroll-Timer.apk** below. If you already have Scroll Timer, tap **Update** to keep today's total.
 
-The digits are slightly larger, up from 15sp to 16sp. The white text is now 85% opaque, and the charcoal grey background stays at 55% opacity. If you already have Scroll Timer, tap **Update** to keep today's total.
+- Preview the timer and adjust size, number opacity and background opacity. Changes save on your device.
+- Tap **Reset** to restore the original appearance without changing your total.
+- Reels navigation now takes priority over routine scroll checks. Tapping a recognised non-Reels tab hides the timer immediately.
 
-Scroll Timer shows today’s total while the Reels viewer is open, pauses when you leave and resets at local midnight. The app has no internet permission.
+On first install, turn on **Track Reels** and tap **Accessibility → Set up**. On Samsung, choose **Installed apps → Scroll Timer**. Accessibility lets the app recognise Reels locally. Scroll Timer has no internet permission.
 
-**Testing status**
+**Testing**
 
-All 20 automated tests passed. On an Android 16 emulator running Instagram 459.0.0.47.68, the updated pill stayed centred in the Reels viewer, let touches through and refreshed once a second. The midnight test used a simulated viewer. Physical phones and other ways of opening Reels still need testing.
+All 25 automated tests passed. On Android 16 emulators, the signed update preserved the previous total, displayed the timer over a Reel in Instagram and hid it when switching apps. A simulated layout was used to compare tab response times and test custom styles. Timing on a physical phone may differ.
 
 **APK SHA-256**
 
-`cbfb73e7278919d07b1aa2c0b96f56897949d1e54ccd5dd2fed762620db8e65b`
+`89d18039e0ed21de7d5437966c11027fdf650a06ae4321386f4d21876890a8b3`

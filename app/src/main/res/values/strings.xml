@@ -1,12 +1,21 @@
 <resources>
     <string name="app_name">Scroll Timer</string>
-    <string name="today">Today’s Reels time</string>
+    <string name="today">Reels today</string>
     <string name="placeholder" translatable="false">--:--:--</string>
     <string name="tracking">Track Reels</string>
-    <string name="accessibility">Accessibility access</string>
+    <string name="accessibility">Accessibility</string>
     <string name="granted">Enabled</string>
-    <string name="needed">Off</string>
+    <string name="needed">Set up</string>
     <string name="settings">Open accessibility settings</string>
-    <string name="explanation">Scroll Timer uses accessibility to recognise the Reels viewer from Instagram’s controls and show your timer. It checks when you leave so the timer stops.\n\nOnly today’s total, the date and your tracking preference are saved on this phone. No Instagram content is saved or sent.</string>
-    <string name="service_description">Recognises the Reels viewer from Instagram’s controls, shows a timer and pauses when you leave. Scroll Timer saves only today’s total, the date and your tracking preference on this phone.</string>
+    <string name="explanation">Needed to recognise Reels on this device.</string>
+    <string name="service_description">Recognises the Reels viewer so the timer can start and stop automatically. Only today’s total and your settings are saved on this device.</string>
+    <string name="appearance">Timer style</string>
+    <string name="reset">Reset</string>
+    <string name="reset_style">Reset timer style</string>
+    <string name="sample" translatable="false">00:37:42</string>
+    <string name="size">Size</string>
+    <string name="number_opacity">Number opacity</string>
+    <string name="background_opacity">Background opacity</string>
+    <string name="size_value">%1$d sp</string>
+    <string name="percent_value">%1$d%%</string>
 </resources>

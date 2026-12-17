@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import java.io.File
 import java.io.IOException
@@ -22,7 +23,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 
-data class TimerState(val enabled: Boolean, val total: DayTotal, val viewing: Boolean)
+data class TimerState(
+    val enabled: Boolean,
+    val total: DayTotal,
+    val viewing: Boolean,
+    val style: TimerStyle
+)
 
 class ScrollTimerApp : Application() {
     // Activity and service share one main-thread timer and one ordered DataStore writer.
@@ -38,6 +44,9 @@ class ScrollTimerApp : Application() {
         val tracking = booleanPreferencesKey("enabled")
         val date = longPreferencesKey("local_day")
         val duration = longPreferencesKey("milliseconds")
+        val size = intPreferencesKey("timer_size_sp")
+        val numbers = intPreferencesKey("number_opacity")
+        val background = intPreferencesKey("background_opacity")
         val store = PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
             produceFile = { File(noBackupFilesDir, "today.preferences_pb") }
@@ -50,7 +59,13 @@ class ScrollTimerApp : Application() {
             }.first()
             val now = moment()
             timer = DailyTimer(DayTotal(prefs[date] ?: now.day, prefs[duration] ?: 0L))
-            val initial = TimerState(prefs[tracking] ?: false, timer.update(now), false)
+            val defaults = TimerStyle()
+            val style = TimerStyle(
+                prefs[size] ?: defaults.size,
+                prefs[numbers] ?: defaults.numbers,
+                prefs[background] ?: defaults.background
+            ).bounded()
+            val initial = TimerState(prefs[tracking] ?: false, timer.update(now), false, style)
             mutableState.value = initial
             if (prefs[date] != null && prefs[date] != now.day) saves.trySend(initial)
 
@@ -62,6 +77,9 @@ class ScrollTimerApp : Application() {
                             it[tracking] = latest.enabled
                             it[date] = latest.total.day
                             it[duration] = latest.total.millis
+                            it[size] = latest.style.size
+                            it[numbers] = latest.style.numbers
+                            it[background] = latest.style.background
                         }
                         break
                     } catch (_: IOException) {
@@ -77,6 +95,14 @@ class ScrollTimerApp : Application() {
         update(enabled = enabled)
     }
 
+    fun setStyle(style: TimerStyle) {
+        val previous = state.value ?: return
+        val next = previous.copy(style = style.bounded())
+        if (next == previous) return
+        mutableState.value = next
+        saves.trySend(next)
+    }
+
     fun setViewing(viewing: Boolean) {
         update(viewing = viewing)
     }
@@ -87,7 +113,7 @@ class ScrollTimerApp : Application() {
         val now = moment()
         val on = enabled ?: previous.enabled
         val active = on && (viewing ?: previous.viewing)
-        val next = TimerState(on, timer.update(now, active), active)
+        val next = TimerState(on, timer.update(now, active), active, previous.style)
         mutableState.value = next
         if (active && !previous.viewing) lastSave = now.uptimeMillis
         if (flush || next.enabled != previous.enabled || previous.viewing && !active ||

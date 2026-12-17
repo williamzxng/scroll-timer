@@ -6,6 +6,6 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/service_description"
     android:isAccessibilityTool="false"
-    android:notificationTimeout="50"
+    android:notificationTimeout="8"
     android:packageNames="com.instagram.android"
     android:settingsActivity="dev.scrolltimer.MainActivity" />

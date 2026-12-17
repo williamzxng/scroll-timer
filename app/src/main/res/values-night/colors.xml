@@ -1,8 +1,10 @@
 <resources>
-    <color name="surface">#101113</color>
-    <color name="panel">#1D2024</color>
-    <color name="ink">#F7F8FA</color>
-    <color name="secondary">#B7BDC6</color>
-    <color name="divider">#34383D</color>
-    <color name="accent">#70D4B8</color>
+    <color name="surface">#0E1514</color>
+    <color name="panel">#1A2523</color>
+    <color name="ink">#F4F8F7</color>
+    <color name="secondary">#A9BDB7</color>
+    <color name="divider">#31413D</color>
+    <color name="accent">#71DABE</color>
+    <color name="track">#3A504A</color>
+    <color name="switch_off">#657773</color>
 </resources>

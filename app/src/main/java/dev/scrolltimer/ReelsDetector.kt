@@ -34,12 +34,24 @@ enum class Verdict(val viewing: Boolean) {
  * it as a reliable signal. A feed video, the word "Reels" or a tab alone never qualifies.
  */
 object ReelsDetector {
+    // Verified together in the Instagram 459 Reels tab. Other entry points use evaluate().
+    const val VIEWER_PAGER = "clips_viewer_view_pager"
+    const val REELS_TAB = "clips_tab"
+
+    fun confirmedTab(nodes: List<UiNode>) =
+        nodes.any { it.id == REELS_TAB && it.selected && it.top >= 75 } &&
+            nodes.any { it.id == VIEWER_PAGER && it.large && it.scrollable }
+
+    // Only used on a click. These tabs are also visible while watching Reels.
+    private val exitTabs = setOf("feed_tab", "direct_tab", "search_tab", "profile_tab")
+    fun isExitTab(id: String) = id in exitTabs
+
     private val viewerIds = setOf(
-        "clips_viewer_view_pager", "clips_viewer_pager", "clips_viewer_container",
+        VIEWER_PAGER, "clips_viewer_pager", "clips_viewer_container",
         "clips_viewer_root", "clips_viewer_video_container", "clips_viewer_media_container",
         "clips_viewer_video_layout", "clips_viewer_recycler_view", "reels_viewer_pager"
     )
-    private val tabIds = setOf("clips_tab", "reels_tab", "tab_clips", "tab_reels")
+    private val tabIds = setOf(REELS_TAB, "reels_tab", "tab_clips", "tab_reels")
     private val blockingIds = setOf(
         "direct_inbox", "direct_inbox_recycler_view", "direct_thread_layout",
         "direct_thread_recycler_view", "direct_thread_composer", "reel_viewer_container",

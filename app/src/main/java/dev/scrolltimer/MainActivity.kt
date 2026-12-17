@@ -25,6 +25,11 @@ import kotlinx.coroutines.launch
 class MainActivity : Activity() {
     private val app get() = application as ScrollTimerApp
     private val scope = CoroutineScope(Dispatchers.Main.immediate)
+    private lateinit var controls: StyleControls
+    private val accessibility by lazy { getSystemService(AccessibilityManager::class.java) }
+    private val serviceChanges = if (Build.VERSION.SDK_INT >= 33) {
+        AccessibilityManager.AccessibilityServicesStateChangeListener { updateAccess() }
+    } else null
     private var observation: Job? = null
     private val clockChanges = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -38,6 +43,7 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         if (Build.VERSION.SDK_INT < 35) window.setDecorFitsSystemWindows(false)
         setContentView(R.layout.activity_main)
+        controls = StyleControls(this, app::setStyle)
         findViewById<View>(R.id.page).setOnApplyWindowInsetsListener { view, insets ->
             val padding = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             view.setPadding(padding.left, padding.top, padding.right, padding.bottom)
@@ -53,6 +59,9 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        if (Build.VERSION.SDK_INT >= 33) {
+            serviceChanges?.let { accessibility.addAccessibilityServicesStateChangeListener(mainExecutor, it) }
+        }
         registerReceiver(clockChanges, IntentFilter().apply {
             addAction(Intent.ACTION_DATE_CHANGED)
             addAction(Intent.ACTION_TIME_CHANGED)
@@ -66,20 +75,34 @@ class MainActivity : Activity() {
                 tracking.isEnabled = true
                 tracking.isChecked = it.enabled
                 total.text = formatTime(it.total.millis)
+                controls.show(it.style)
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        updateAccess()
+    }
+
+    private fun updateAccess() {
         val service = ComponentName(this, ReelsService::class.java)
-        val enabled = getSystemService(AccessibilityManager::class.java)
+        val enabled = accessibility
             .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
             .any { ComponentName.unflattenFromString(it.id) == service }
-        findViewById<TextView>(R.id.status).setText(if (enabled) R.string.granted else R.string.needed)
+        val label = getString(if (enabled) R.string.granted else R.string.needed)
+        findViewById<TextView>(R.id.status).text = label
+        findViewById<View>(R.id.explanation).visibility = if (enabled) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.settings).contentDescription =
+            listOfNotNull(getString(R.string.settings), label, getString(R.string.explanation).takeUnless { enabled })
+                .joinToString(". ")
     }
 
     override fun onStop() {
+        controls.finishDrag()
+        if (Build.VERSION.SDK_INT >= 33) {
+            serviceChanges?.let { accessibility.removeAccessibilityServicesStateChangeListener(it) }
+        }
         unregisterReceiver(clockChanges)
         observation?.cancel()
         super.onStop()

@@ -15,6 +15,18 @@ class ReelsDetectorTest {
         action("", Control.LIKE, 45), action("", Control.COMMENT, 54), action("", Control.SHARE, 63)
     )
 
+    @Test fun fastEntryRequiresBothVerifiedControls() {
+        val viewer = page("clips_viewer_view_pager")
+        assertTrue(ReelsDetector.confirmedTab(listOf(tab, viewer)))
+        for (other in listOf(viewer.copy(scrollable = false), viewer.copy(bottom = 33), page("carousel_viewpager"))) {
+            assertFalse(ReelsDetector.confirmedTab(listOf(tab, other)))
+        }
+        assertFalse(ReelsDetector.confirmedTab(listOf(viewer, tab.copy(selected = false))))
+        assertFalse(ReelsDetector.confirmedTab(listOf(viewer, tab.copy(top = 5))))
+        assertFalse(ReelsDetector.confirmedTab(listOf(tab)))
+        assertFalse(ReelsDetector.confirmedTab(listOf(viewer)))
+    }
+
     @Test fun tabRequiresViewerEvidence() {
         assertFalse(ReelsDetector.evaluate(listOf(tab)).viewing)
         assertFalse(ReelsDetector.evaluate(listOf(tab, page(""))).viewing)

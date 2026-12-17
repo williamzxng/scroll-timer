@@ -9,10 +9,10 @@ object WindowReader {
     private const val LIMIT = 350
     private const val MAX_DEPTH = 32
 
-    fun read(root: AccessibilityNodeInfo, screen: Rect): List<UiNode> {
+    fun read(root: AccessibilityNodeInfo, screen: Rect, checkTabFirst: Boolean = false): List<UiNode> {
         val nodes = ArrayList<UiNode>()
         var visited = 0
-        fun walk(node: AccessibilityNodeInfo, parent: Int, depth: Int) {
+        fun walk(node: AccessibilityNodeInfo, parent: Int, depth: Int, descend: Boolean = true) {
             try {
                 if (!INSTAGRAM.contentEquals(node.packageName) || node.isPassword) return
                 var index = parent
@@ -42,7 +42,7 @@ object WindowReader {
                         )
                     )
                 }
-                if (depth >= MAX_DEPTH) return
+                if (!descend || depth >= MAX_DEPTH) return
                 for (i in 0 until node.childCount) {
                     if (++visited >= LIMIT) break
                     node.getChild(i)?.let { walk(it, index, depth + 1) }
@@ -51,6 +51,23 @@ object WindowReader {
                 @Suppress("DEPRECATION")
                 node.recycle() // Required on Android 12, a no-op on newer releases.
             }
+        }
+        // On entry only, ask Android for the two specific controls before walking
+        // the whole window. The settling pass and diagnostics always use the full tree.
+        if (checkTabFirst) {
+            fun collectById(id: String) {
+                root.findAccessibilityNodeInfosByViewId("$INSTAGRAM:id/$id").forEach {
+                    walk(it, -1, 0, descend = false)
+                }
+            }
+            collectById(ReelsDetector.REELS_TAB)
+            if (nodes.any { it.selected }) collectById(ReelsDetector.VIEWER_PAGER)
+            if (ReelsDetector.confirmedTab(nodes)) {
+                @Suppress("DEPRECATION")
+                root.recycle()
+                return nodes
+            }
+            nodes.clear()
         }
         walk(root, -1, 0)
         return nodes
