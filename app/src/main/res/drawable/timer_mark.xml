@@ -1,13 +1,6 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:width="30dp" android:height="30dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="7.5dp" />
-            <gradient android:angle="315" android:startColor="#FFFFFF"
-                android:centerColor="#FBFBFB" android:endColor="#E2E2E2" />
-        </shape>
-    </item>
-    <!-- The adaptive foreground includes extra space around the launcher artwork. -->
-    <item android:width="30dp" android:height="30dp">
-        <inset android:inset="-7.5dp" android:drawable="@drawable/reels_mark" />
+    <!-- Crop the launcher's safe padding, leaving a 24 dp dial on a clear surface. -->
+    <item android:width="26dp" android:height="26dp">
+        <inset android:inset="-10dp" android:drawable="@drawable/reels_monochrome" />
     </item>
 </layer-list>

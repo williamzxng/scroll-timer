@@ -6,7 +6,7 @@ Reels Timer was formerly called Scroll Timer. The existing download link and APK
 
 A small timer for Instagram Reels. It shows today’s total just below the status bar. The display starts at `00:00` and adds hours at `01:00:00`. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
 
-[Balance icon](release/icon-options.png) · [S25 and S25+ layout previews](release/galaxy-layouts.png) · [Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
+[Light and dark logos](release/logo-themes.png) · [Balance icon](release/icon-options.png) · [S25 and S25+ layout previews](release/galaxy-layouts.png) · [Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
 
 ## Appearance
 

@@ -3,11 +3,11 @@
     android:viewportWidth="108" android:viewportHeight="108">
     <path
         android:pathData="M54,28.6 A25.4,25.4 0,1 0,79.4 54"
-        android:strokeWidth="5.4" android:strokeLineCap="round" android:strokeColor="#101010" />
+        android:strokeWidth="5.4" android:strokeLineCap="round" android:strokeColor="@color/ink" />
     <path
         android:pathData="M66.7,32.003 L66.71,32.003 M75.997,41.3 L76.007,41.3"
-        android:strokeWidth="5.4" android:strokeLineCap="round" android:strokeColor="#101010" />
+        android:strokeWidth="5.4" android:strokeLineCap="round" android:strokeColor="@color/ink" />
     <path
         android:pathData="M47.1,45.25 C47.1,42.8 48.8,41.96 50.95,43.2 L65.96,51.87 C68.22,53.17 68.22,54.83 65.96,56.13 L50.95,64.8 C48.8,66.04 47.1,65.2 47.1,62.75Z"
-        android:fillColor="#101010" />
+        android:fillColor="@color/ink" />
 </vector>
