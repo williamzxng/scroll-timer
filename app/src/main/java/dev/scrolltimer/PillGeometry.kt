@@ -14,5 +14,8 @@ class PillGeometry(em: Float, digitEm: Float, separatorEm: Float) {
     val separator = em * separatorEm
     val side = em * (10f / 16f)
     val width = 2 * side + 6 * digit + 2 * separator
+    private val compactWidth = 2 * side + 4 * digit + separator
     val height = em * (27f / 16f)
+
+    fun widthFor(label: String) = if (label.length == 5) compactWidth else width
 }

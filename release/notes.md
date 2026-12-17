@@ -1,9 +1,11 @@
-**Reels Timer now checks which window is active before hiding when another app announces a window change.** This addresses a flicker that could happen even when the same Reel stayed on screen.
+**Shadow strength** lets you adjust the drop shadow independently of the numbers and background. Drag the slider in Appearance to see the effect. It starts at 25% and turns off at 0%.
 
-With a second floating counter in a test emulator, six simulated window announcements caused six blinks on 0.6.2 and zero on 0.6.3. The timer hid when we switched away. The signed app also stayed visible in 32 of 32 checks on a public Reel in the emulator. These tests cannot establish the cause on a particular phone.
+**Hide zero hours** keeps minutes and seconds centred until today’s total reaches one hour. The overlay and preview expand from `59:59` to `01:00:00`. Turn off the switch to show hours all day.
 
-All 41 unit tests and four Android tests passed. Choose **Update** to preserve settings and today’s total. There are no new permissions.
+New installs and **Reset** use 16 sp digits, 0 dp below the safe top edge, 25% number opacity and a transparent background. The digits have a soft shadow. **Update** keeps existing custom settings and today’s total.
+
+We checked placement on a Galaxy S25+ and tested the hour and midnight transitions on an emulator. All 45 unit tests and five Android tests passed.
 
 **APK SHA-256**
 
-`96130b0a0b22ddbfafde36a4fc31e179d49a926389db1a9d35afdd291ec656e9`
+`25e2f83ecd65065c351b87f215a77c247af9b058be1e9e199a79f0a5c041e551`

@@ -4,23 +4,25 @@
 
 Reels Timer was formerly called Scroll Timer. The existing download link and APK filename stay the same. Tap **Update** on an existing installation to keep your settings and today’s total.
 
-A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` near the top of the screen. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
+A small timer for Instagram Reels. It shows today’s total just below the status bar. The display starts at `00:00` and adds hours at `01:00:00`. It counts while the full-screen viewer is open, pauses when you leave or lock your phone, and resets at local midnight.
 
 [Balance icon](release/icon-options.png) · [S25 and S25+ layout previews](release/galaxy-layouts.png) · [Light mode](release/light.png) · [Dark mode](release/dark.png) · [Font comparison](release/timer-fonts.png) · [Motion preview](release/digits.gif)
 
 ## Appearance
 
 - Tap a font sample to choose System, Condensed, Inter Light, Outfit or Bold. The sunset preview shows the same time as **Reels today**, including when paused.
-- Use **Vertical position** to move the timer up or down. The default leaves 64 dp below the status bar or camera cutout. Slide left for a smaller gap or right for a larger one, up to 128 dp. The preview shows the relative position.
+- Use **Vertical position** to move the timer up or down. The default starts at the safe edge below the status bar or camera cutout. Slide right to add up to 128 dp of space. The preview shows the relative position.
 - Adjust the size (12–24 sp), number opacity (10–100%) and background opacity (0–100%). The pill scales with the digits.
+- Drag **Shadow strength** from 0% to 100% to adjust the drop shadow without changing the numbers or background. Zero turns it off. The preview updates as you drag.
+- **Hide zero hours** is on by default. The timer and preview centre `MM:SS` until an hour has elapsed. Turn it off for `HH:MM:SS` all day. The main daily total always includes hours.
 - Turn on **Animate digits** to gently roll and fade only the numbers that change. It starts off and respects Android’s animation setting.
-- Changes save automatically. **Reset** restores System, 16 sp, 64 dp from the safe top edge, 85% numbers, 55% background and no animation. Your total and tracking preference stay the same.
+- Changes save automatically. **Reset** restores the System font at 16 sp, 0 dp offset, 25% number opacity, 25% shadow strength, a transparent background, hidden zero hours and no animation. The digits have a soft shadow. Low opacity can be hard to see over bright video. Your total and tracking preference stay the same.
 
-**Screen sizes.** Reels Timer uses the Balance icon in the launcher and app header. On shorter screens it reduces the spacing around controls without shrinking their touch targets. We checked [Galaxy S25 and S25+ resolutions](https://developer.samsung.com/galaxy-emulator-skin/galaxy-s.html) on stock Android 16 at 1080 × 2340 (480 dpi) and 1440 × 3120 (560 dpi). The densities are test settings. The layout previews use sample times and illustrated frames. In a simulated viewer, the timer stayed centred 64 dp below the safe top edge and hid on exit at both sizes. Samsung One UI and the physical camera cutout still need a device check.
+**Screen sizes.** Reels Timer uses the Balance icon in the launcher and app header. On shorter screens it reduces the spacing around controls without shrinking their touch targets. We checked [Galaxy S25 and S25+ resolutions](https://developer.samsung.com/galaxy-emulator-skin/galaxy-s.html) on stock Android 16 at 1080 × 2340 (480 dpi) and 1440 × 3120 (560 dpi). The densities are test settings. The layout previews use sample times and illustrated frames. On a physical Galaxy S25+ the compact timer was centred directly below the status bar in seven checks on the Reels tab. In a simulated viewer it expanded at one hour and returned to minutes and seconds at midnight without replacing its window.
 
 **Timer visibility.** Since 0.6.3, a window announcement from another app triggers a check of the active window before the timer hides. If Instagram briefly stops reporting viewer controls, Reels Timer keeps an active timer visible and schedules one fresh check after 220 ms. New timing still requires positive Reels evidence. A confirmed exit, screen lock or app switch skips the wait. When an exit is ambiguous, the last fraction of a second can count towards the total.
 
-**Testing so far.** In an Android 16 emulator we kept the same simulated Reel open and ran a second test app with a floating counter. Changing its digits alone caused no flicker. When it also sent six window state events, 0.6.2 hid and restored its timer six times. Version 0.6.3 stayed visible through all six and hid when the viewer closed. It also stayed visible through six short interruptions to the viewer controls. The signed update was visible in 32 of 32 checks on a public Reel in the emulator and gone after switching back to settings. A physical device check is still needed to identify the cause of any flicker there.
+**Testing so far.** In an Android 16 emulator we kept the same simulated Reel open and ran a second test app with a floating counter. Changing its digits alone caused no flicker. When it also sent six window state events, 0.6.2 hid and restored its timer six times. Version 0.6.3 stayed visible through all six and hid when the viewer closed. It also stayed visible through six short interruptions to the viewer controls. The signed update was visible in 32 of 32 checks on a public Reel in the emulator and gone after switching back to settings. Those simulator results do not establish the cause of a particular device’s flicker.
 
 [Version 0.6.0 return times](release/testing-0.6.0.md) cover app switching and a font change. On an Android 16 emulator running Instagram 459.0.0.47.68, the timer appeared in the Reels tab and on a public Reel link, stayed visible through swipes, paused on switching apps and resumed on return. The animation, rotation and midnight tests used a simulated viewer. [See the screen sizes and performance measurements](release/testing-0.5.0.md). Reels opened from Explore, profiles and messages still need testing. Instagram’s controls can vary by version, account and language.
 
@@ -31,7 +33,7 @@ A small timer for Instagram Reels. The pill shows today’s total in `HH:MM:SS` 
 1. Open the download link on an Android 12 or newer phone. Tap **Scroll-Timer.apk** in Downloads, then **Install** or **Update**. Some phones [block downloaded APKs that request Accessibility](https://developers.google.com/android/play-protect/warning-dev-guidance). Keep Play Protect on.
 2. Open Reels Timer and turn on **Tracking**. If you see **Accessibility → Set up** under today’s total, tap it. Tracking needs this service before it can start. Once access is on, the row moves below Appearance.
 3. On a [Samsung Galaxy](https://www.samsung.com/us/support/answer/ANS10001906/), select **Installed apps → Reels Timer**. Read the system prompt and enable access if you trust the app.
-4. Open Instagram and watch the Reels tab for ten seconds. The centred timer should include hours, minutes and seconds. Return to Reels Timer and check that **Reels today** increased. A counter that keeps running with **Tracking** off comes from a different source.
+4. Open Instagram and watch the Reels tab for ten seconds. Look for the centred timer. Under one hour, it shows minutes and seconds by default. Return to Reels Timer and check that **Reels today** increased. A counter that keeps running with **Tracking** off comes from a different source.
 
 If installation or access is blocked, check [Samsung Auto Blocker](https://www.samsung.com/us/support/answer/ANS10003636/) or [Android restricted settings](https://support.google.com/android/answer/12623953?hl=en). Accessibility is a powerful permission. Only grant it to a build you trust. You can turn it off from the same settings screen.
 
@@ -52,16 +54,17 @@ Reels Timer has no internet permission. It stores only the local date, today’s
 | Spend 10 seconds in Reels, 15 outside, then another 10 in Reels | Total increases by about 20 seconds |
 | Lock during playback, wait 15 seconds and unlock | Locked time is excluded. Resume only if the viewer is active |
 | Turn off Tracking and revisit the viewer | No timer or new time |
-| Select a font, adjust the four sliders and restart the app | The preview and the next Reel use the saved settings |
+| Select a font, adjust the five sliders and restart the app | The preview and the next Reel use the saved settings |
 | Turn on Animate digits | Only changing digits roll during a Reel. The preview stays at today’s total while paused |
 | Rotate a device while viewing a Reel | Timer stays centred between the safe edges and keeps its vertical gap where space allows |
+| Toggle Hide zero hours below one hour | The preview and next Reel switch between `MM:SS` and `HH:MM:SS` without shifting off centre |
 | Tap Reset in Appearance | Only the appearance returns to its defaults |
 | Pause, reopen Reels Timer and reboot the phone on the same day | Saved total persists. Check both switches again |
 | Continue across local midnight | Total starts from zero for the new day |
 
 ## If you see a second timer
 
-Reels Timer draws one centred `HH:MM:SS` pill. Turn **Tracking** off and return to Reels. If a different counter keeps running, check other enabled services under **Accessibility → Installed apps** and [Samsung’s Appear on top list](https://www.samsung.com/us/support/troubleshoot/TSG10004868/).
+Reels Timer draws one centred timer. Turn **Tracking** off and return to Reels. If a different counter keeps running, check other enabled services under **Accessibility → Installed apps** and [Samsung’s Appear on top list](https://www.samsung.com/us/support/troubleshoot/TSG10004868/).
 
 For a one-time check with the installed release, connect an authorised USB test phone, leave the upper-right counter visible and run `./scripts/phone overlays`. The script filters Android window metadata on the phone. It prints the position of Reels Timer and package names and bounds of small floating windows near the upper-right corner. It does not collect screen images or Instagram content, install software, or write a log. Matches are candidates. A timer drawn inside another window can be missed.
 

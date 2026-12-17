@@ -79,10 +79,9 @@ class MainActivity : Activity() {
             app.state.filterNotNull().collect {
                 tracking.isEnabled = true
                 tracking.isChecked = it.enabled
-                val time = formatTime(it.total.millis)
-                total.text = time
-                controls.showTime(time)
+                total.text = formatTime(it.total.millis)
                 controls.show(it.style)
+                controls.showTime(it.style.overlayTime(it.total.millis))
             }
         }
     }

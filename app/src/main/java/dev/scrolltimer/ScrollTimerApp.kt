@@ -48,9 +48,11 @@ class ScrollTimerApp : Application() {
         val size = intPreferencesKey("timer_size_sp")
         val numbers = intPreferencesKey("number_opacity")
         val background = intPreferencesKey("background_opacity")
+        val shadow = intPreferencesKey("shadow_strength")
         val font = stringPreferencesKey("timer_font")
         val animated = booleanPreferencesKey("animated_digits")
         val topOffset = intPreferencesKey("top_offset_dp")
+        val hideZeroHours = booleanPreferencesKey("hide_zero_hours")
         val store = PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
             produceFile = { File(noBackupFilesDir, "today.preferences_pb") }
@@ -70,7 +72,9 @@ class ScrollTimerApp : Application() {
                 prefs[background] ?: defaults.background,
                 TimerFont.fromKey(prefs[font]),
                 prefs[animated] ?: defaults.animated,
-                prefs[topOffset] ?: defaults.topOffsetDp
+                prefs[topOffset] ?: defaults.topOffsetDp,
+                prefs[hideZeroHours] ?: defaults.hideZeroHours,
+                prefs[shadow] ?: defaults.shadowStrength
             ).bounded()
             val initial = TimerState(prefs[tracking] ?: false, timer.update(now), false, style)
             mutableState.value = initial
@@ -87,9 +91,11 @@ class ScrollTimerApp : Application() {
                             it[size] = latest.style.size
                             it[numbers] = latest.style.numbers
                             it[background] = latest.style.background
+                            it[shadow] = latest.style.shadowStrength
                             it[font] = latest.style.font.key
                             it[animated] = latest.style.animated
                             it[topOffset] = latest.style.topOffsetDp
+                            it[hideZeroHours] = latest.style.hideZeroHours
                         }
                         break
                     } catch (_: IOException) {

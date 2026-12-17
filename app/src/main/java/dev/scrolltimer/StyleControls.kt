@@ -27,8 +27,10 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
     private val size = activity.findViewById<SeekBar>(R.id.size)
     private val position = activity.findViewById<SeekBar>(R.id.position)
     private val numbers = activity.findViewById<SeekBar>(R.id.number_opacity)
+    private val shadow = activity.findViewById<SeekBar>(R.id.shadow_strength)
     private val background = activity.findViewById<SeekBar>(R.id.background_opacity)
     private val animate = activity.findViewById<Switch>(R.id.animate_digits)
+    private val hideHours = activity.findViewById<Switch>(R.id.hide_zero_hours)
     private var dragging: SeekBar? = null
     private var displayed: TimerStyle? = null
 
@@ -51,9 +53,15 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
         setup(size, TimerStyle.SIZES, 1)
         setup(position, TimerStyle.TOP_OFFSETS, 1)
         setup(numbers, TimerStyle.NUMBERS, 5)
+        setup(shadow, TimerStyle.SHADOWS, 5)
         setup(background, TimerStyle.BACKGROUNDS, 5)
         animate.setOnClickListener {
             val style = displayed?.copy(animated = animate.isChecked) ?: return@setOnClickListener
+            render(style)
+            save(style)
+        }
+        hideHours.setOnClickListener {
+            val style = displayed?.copy(hideZeroHours = hideHours.isChecked) ?: return@setOnClickListener
             render(style)
             save(style)
         }
@@ -91,6 +99,7 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
                     size = size.progress,
                     topOffsetDp = position.progress,
                     numbers = numbers.progress * 5,
+                    shadowStrength = shadow.progress * 5,
                     background = background.progress * 5
                 ) ?: return
                 render(style)
@@ -113,12 +122,15 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
         size.progress = style.size
         position.progress = style.topOffsetDp
         numbers.progress = style.numbers / 5
+        shadow.progress = style.shadowStrength / 5
         background.progress = style.background / 5
         size.isEnabled = true
         position.isEnabled = true
         numbers.isEnabled = true
+        shadow.isEnabled = true
         background.isEnabled = true
         animate.isEnabled = true
+        hideHours.isEnabled = true
         fontChoices.values.forEach { activity.findViewById<RadioButton>(it).isEnabled = true }
         reset.isEnabled = true
         render(style)
@@ -133,6 +145,7 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
         }
         displayed = style
         animate.isChecked = style.animated
+        hideHours.isChecked = style.hideZeroHours
         pill.applyStyle(style)
         positionPreview()
         fun value(bar: SeekBar, id: Int, format: Int, amount: Int) {
@@ -143,6 +156,7 @@ class StyleControls(private val activity: Activity, private val save: (TimerStyl
         value(size, R.id.size_value, R.string.size_value, style.size)
         value(position, R.id.position_value, R.string.position_value, style.topOffsetDp)
         value(numbers, R.id.number_opacity_value, R.string.percent_value, style.numbers)
+        value(shadow, R.id.shadow_strength_value, R.string.percent_value, style.shadowStrength)
         value(background, R.id.background_opacity_value, R.string.percent_value, style.background)
     }
 }

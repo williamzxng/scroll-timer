@@ -40,12 +40,39 @@ class TimerStyleTest {
         assertTrue(style.copy(size = 12, font = TimerFont.BOLD, background = 0).bounded().animated)
     }
 
-    @Test fun resetRestoresOriginalSizeAndOpacity() {
+    @Test fun resetRestoresSubtleCompactDefaults() {
         val style = TimerStyle()
         assertEquals(16, style.size)
-        assertEquals(64, style.topOffsetDp)
-        assertEquals(217, style.textAlpha)
-        assertEquals(140, style.backgroundAlpha)
+        assertEquals(0, style.topOffsetDp)
+        assertEquals(25, style.numbers)
+        assertEquals(64, style.textAlpha)
+        assertEquals(25, style.shadowStrength)
+        assertEquals(64, style.shadowAlpha)
+        assertEquals(0, style.backgroundAlpha)
+        assertTrue(style.hideZeroHours)
+    }
+
+    @Test fun compactTimerExpandsAtOneHourAndShrinksAtMidnight() {
+        val style = TimerStyle()
+        assertEquals("00:00", style.overlayTime(0))
+        assertEquals("09:42", style.overlayTime(582_999))
+        assertEquals("59:59", style.overlayTime(3_599_999))
+        assertEquals("01:00:00", style.overlayTime(3_600_000))
+        assertEquals("24:10:00", style.overlayTime(87_000_000))
+        assertEquals("00:00", style.overlayTime(350))
+        assertEquals("00:09:42", style.copy(hideZeroHours = false).bounded().overlayTime(582_999))
+        assertEquals("00:09:42", formatTime(582_999))
+    }
+
+    @Test fun compactWidthKeepsEqualPaddingWithoutTheThreeMissingSlots() {
+        for (size in TimerStyle.SIZES) {
+            val g = PillGeometry(size * 2.8125f, .58f, .27f)
+            val compact = g.widthFor("59:59")
+            val full = g.widthFor("01:00:00")
+            assertEquals(2 * g.digit + g.separator, full - compact, .001f)
+            assertEquals(g.side, (compact - 4 * g.digit - g.separator) / 2, .001f)
+            assertEquals(compact, g.widthFor("00:00"), .001f)
+        }
     }
 
     @Test fun positionIsIndependentOfSizeAndOpacity() {
@@ -82,11 +109,26 @@ class TimerStyleTest {
     @Test fun backgroundAndNumbersCanBeChangedIndependently() {
         val clear = TimerStyle(background = 0)
         assertEquals(0, clear.backgroundAlpha)
-        assertEquals(217, clear.textAlpha)
+        assertEquals(64, clear.textAlpha)
         val opaque = clear.copy(numbers = 100, size = 24)
         assertEquals(255, opaque.textAlpha)
         assertEquals(0, opaque.backgroundAlpha)
         assertEquals(128, opaque.copy(background = 50).backgroundAlpha)
+    }
+
+    @Test fun shadowIsIndependentAndIncreasesThroughTheLastStep() {
+        val style = TimerStyle(numbers = 10, background = 40, animated = true)
+        var lastAlpha = -1
+        for (strength in 0..100 step 5) {
+            val next = style.copy(shadowStrength = strength).bounded()
+            assertTrue(next.shadowAlpha > lastAlpha)
+            assertEquals(next.shadowAlpha, next.copy(numbers = 100, background = 0).shadowAlpha)
+            assertEquals(style.textAlpha, next.textAlpha)
+            assertEquals(style.backgroundAlpha, next.backgroundAlpha)
+            lastAlpha = next.shadowAlpha
+        }
+        assertEquals(0, style.copy(shadowStrength = -1).bounded().shadowAlpha)
+        assertEquals(254, style.copy(shadowStrength = 101).bounded().shadowAlpha)
     }
 
     @Test fun invalidPreferencesDoNotMakeTheTimerInvisibleOrOversized() {

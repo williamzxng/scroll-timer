@@ -13,6 +13,7 @@
     <string name="reset">Reset</string>
     <string name="reset_style">Reset timer style</string>
     <string name="animate_digits">Animate digits</string>
+    <string name="hide_zero_hours">Hide zero hours</string>
     <string name="position">Vertical position</string>
     <string name="position_value">%1$d dp</string>
     <string name="size">Timer size</string>
@@ -24,6 +25,7 @@
     <string name="font_outfit">Outfit</string>
     <string name="font_bold">Bold</string>
     <string name="number_opacity">Number opacity</string>
+    <string name="shadow_strength">Shadow strength</string>
     <string name="background_opacity">Background opacity</string>
     <string name="size_value">%1$d sp</string>
     <string name="percent_value">%1$d%%</string>

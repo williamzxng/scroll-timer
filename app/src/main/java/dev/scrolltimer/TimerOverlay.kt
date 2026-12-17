@@ -39,7 +39,7 @@ class TimerOverlay(private val service: AccessibilityService) {
     }
 
     fun show(millis: Long, style: TimerStyle) {
-        val time = formatTime(millis)
+        val time = style.overlayTime(millis)
         val existing = pill
         val view = existing ?: TimerPill(service, style).apply { label = time }
         try {
@@ -47,11 +47,12 @@ class TimerOverlay(private val service: AccessibilityService) {
                 manager.addView(view, layout(view, style))
                 pill = view
             } else {
-                if (placedStyle != style) {
-                    view.applyStyle(style)
-                    manager.updateViewLayout(view, layout(view, style))
-                }
+                val resize = placedStyle != style || view.label.length != time.length
+                if (placedStyle != style) view.applyStyle(style)
                 view.showTime(time)
+                // At one hour and midnight the new label must be measured before
+                // WindowManager centres it. Keep the same window attached.
+                if (resize) manager.updateViewLayout(view, layout(view, style))
             }
             placedStyle = style
         } catch (_: WindowManager.BadTokenException) {

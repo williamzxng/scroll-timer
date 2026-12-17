@@ -43,7 +43,10 @@ class DailyTimer(saved: DayTotal) {
         minOf(1000 - total.millis % 1000, now.untilMidnight()).coerceAtLeast(1)
 }
 
-fun formatTime(millis: Long): String {
+fun formatTime(millis: Long, hideZeroHours: Boolean = false): String {
     val seconds = millis / 1000
+    if (hideZeroHours && seconds < 3600) {
+        return String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
+    }
     return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
 }

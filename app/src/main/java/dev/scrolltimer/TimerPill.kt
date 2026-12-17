@@ -20,7 +20,7 @@ internal fun TimerFont.typeface(context: Context): Typeface = when (this) {
     TimerFont.BOLD -> Typeface.create("sans-serif-black", Typeface.NORMAL)
 }
 
-/** Preview and overlay share the same eight fixed slots. Only changed digits move. */
+/** Preview and overlay share fixed digit widths, with or without the hours pair. */
 class TimerPill(context: Context, initial: TimerStyle) : View(context) {
     constructor(context: Context) : this(context, TimerStyle())
 
@@ -29,6 +29,8 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
         textAlign = Paint.Align.CENTER
         fontFeatureSettings = "tnum"
     }
+    private val outgoing by lazy { Paint() }
+    private val incoming by lazy { Paint() }
     private var current: TimerStyle? = null
     private lateinit var geometry: PillGeometry
     private var baseline = 0f
@@ -40,6 +42,7 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
     var label = "00:00:00"
         set(value) {
             finishRoll()
+            if (field.length != value.length) requestLayout()
             field = value
             invalidate()
         }
@@ -103,33 +106,49 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
             ink.textSize = em
             requestLayout()
         }
-        // Paint directly at native resolution, without a rasterised shadow around each digit.
-        ink.color = Color.argb(style.textAlpha, 255, 255, 255)
+        ink.setDigitOpacity(style, 1f)
         fill.color = Color.argb(style.backgroundAlpha, 48, 48, 48)
         current = style
         invalidate()
     }
 
+    // The two sliders are independent, but a rolling digit and its shadow fade together.
+    private fun Paint.setDigitOpacity(style: TimerStyle, progress: Float) {
+        color = Color.argb((style.textAlpha * progress).roundToInt(), 255, 255, 255)
+        val shade = (style.shadowAlpha * progress).roundToInt()
+        if (shade == 0) clearShadowLayer()
+        else setShadowLayer(textSize * .12f, 0f, textSize * .055f, Color.argb(shade, 0, 0, 0))
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         setMeasuredDimension(
-            resolveSize(geometry.width.roundToInt(), widthMeasureSpec),
+            resolveSize(geometry.widthFor(label).roundToInt(), widthMeasureSpec),
             resolveSize(geometry.height.roundToInt(), heightMeasureSpec)
         )
     }
 
     override fun onDraw(canvas: Canvas) {
         val g = geometry
+        val pillWidth = g.widthFor(label)
         canvas.save()
         canvas.translate(width / 2f, height / 2f)
-        if (width < g.width.roundToInt() || height < g.height.roundToInt()) {
-            val scale = minOf(width / g.width, height / g.height)
+        if (width < pillWidth.roundToInt() || height < g.height.roundToInt()) {
+            val scale = minOf(width / pillWidth, height / g.height)
             canvas.scale(scale, scale)
         }
         val half = g.height / 2f
-        canvas.drawRoundRect(-g.width / 2f, -half, g.width / 2f, half, half, half, fill)
-        val alpha = ink.alpha
+        if (fill.alpha != 0) {
+            canvas.drawRoundRect(-pillWidth / 2f, -half, pillWidth / 2f, half, half, half, fill)
+        }
+        if (changing != 0) {
+            val style = checkNotNull(current)
+            outgoing.set(ink)
+            incoming.set(ink)
+            outgoing.setDigitOpacity(style, 1f - fraction)
+            incoming.setDigitOpacity(style, fraction)
+        }
         val travel = ink.textSize * .94f
-        var x = -g.width / 2f + g.side
+        var x = -pillWidth / 2f + g.side
         for (i in label.indices) {
             val advance = if (label[i] == ':') g.separator else g.digit
             val center = x + advance / 2f
@@ -137,12 +156,9 @@ class TimerPill(context: Context, initial: TimerStyle) : View(context) {
                 canvas.drawText(label, i, i + 1, center, baseline, ink)
             } else {
                 canvas.save()
-                canvas.clipRect(-g.width / 2f, -travel * .55f, g.width / 2f, travel * .55f)
-                ink.alpha = (alpha * (1 - fraction)).roundToInt()
-                canvas.drawText(previous, i, i + 1, center, baseline - travel * fraction, ink)
-                ink.alpha = (alpha * fraction).roundToInt()
-                canvas.drawText(label, i, i + 1, center, baseline + travel * (1 - fraction), ink)
-                ink.alpha = alpha
+                canvas.clipRect(-pillWidth / 2f, -travel * .55f, pillWidth / 2f, travel * .55f)
+                canvas.drawText(previous, i, i + 1, center, baseline - travel * fraction, outgoing)
+                canvas.drawText(label, i, i + 1, center, baseline + travel * (1 - fraction), incoming)
                 canvas.restore()
             }
             x += advance

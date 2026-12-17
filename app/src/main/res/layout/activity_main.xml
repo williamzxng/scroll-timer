@@ -210,6 +210,21 @@
         <LinearLayout style="@style/HorizontalRow">
             <TextView
                 style="@style/StyleLabel"
+                android:labelFor="@+id/shadow_strength"
+                android:text="@string/shadow_strength" />
+
+            <TextView
+                android:id="@+id/shadow_strength_value"
+                style="@style/StyleValue" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@id/shadow_strength"
+            style="@style/TimerSlider" />
+
+        <LinearLayout style="@style/HorizontalRow">
+            <TextView
+                style="@style/StyleLabel"
                 android:labelFor="@+id/background_opacity"
                 android:text="@string/background_opacity" />
 
@@ -221,6 +236,11 @@
         <SeekBar
             android:id="@id/background_opacity"
             style="@style/TimerSlider" />
+
+        <Switch
+            android:id="@+id/hide_zero_hours"
+            style="@style/Toggle"
+            android:text="@string/hide_zero_hours" />
 
         <Switch
             android:id="@+id/animate_digits"
